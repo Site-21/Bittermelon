@@ -5,8 +5,9 @@ import com.site21.bittermelon.common.systems.atmosphere.data.AtmosZones;
 import com.site21.bittermelon.common.systems.substance.SubstanceStack;
 import com.site21.bittermelon.init.neoforge.BitterBlockTags;
 import com.site21.bittermelon.util.SubstanceUtil;
-import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import it.unimi.dsi.fastutil.longs.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -39,6 +40,8 @@ public final class AtmosHandler {
 
         BlockState state = level.getBlockState(pos);
         if (!openAnywhere(state)) return null;
+
+        // TODO: use vector position to get more precise zone for panes and similar blocks
 
         VoxelShape shape = state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
         BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
@@ -109,7 +112,7 @@ public final class AtmosHandler {
         AtmosZone instance = getZoneAt(level, pos);
         if (instance != null) {
             gas.setAmount(gas.getAmount());
-            instance.updateGas(gas, level);
+            instance.addGas(gas);
         } else {
             addAtmosphere(level, pos, 0, List.of(gas));
         }
@@ -195,6 +198,7 @@ public final class AtmosHandler {
 
     private static void expandAtmos(ServerLevel level, BlockPos pos, BlockPos.MutableBlockPos mutPos, BlockState state) {
         AtmosZone largestZone = null;
+        IntList neighborIds = new IntArrayList();
 
         for (Direction dir : Direction.values()) {
             if (!faceOpen(state, dir)) continue;
@@ -205,11 +209,16 @@ public final class AtmosHandler {
             // TODO: Dissolve zones if one of neighbors has id 0
             int zoneId = zoneId(level, mutPos);
             if (zoneId != 0) {
+                neighborIds.add(zoneId);
                 AtmosZone neighborZone = AtmosZones.get(level).getZone(zoneId);
                 if (neighborZone != null && (largestZone == null || neighborZone.getBlocks() > largestZone.getBlocks())) {
                     largestZone = neighborZone;
                 }
             }
+        }
+
+        if (neighborIds.size() >= 2) {
+            AtmosZones.get(level).addEdge(pos, neighborIds);
         }
 
         if (largestZone != null) {
@@ -225,7 +234,7 @@ public final class AtmosHandler {
 
         LongOpenHashSet blocks = new LongOpenHashSet();
         Queue<BlockPos> queue = new ArrayDeque<>();
-        LongOpenHashSet contacts = new LongOpenHashSet();
+        Long2ObjectMap<IntList> contacts = new Long2ObjectOpenHashMap<>();
         boolean hasOpenCell = false;
 
         blocks.add(pos.asLong());
@@ -246,8 +255,9 @@ public final class AtmosHandler {
 
                 if (!level.isLoaded(mutPos)) return;
                 if (!faceOpen(level.getBlockState(mutPos), dir.getOpposite())) continue;
-                if (zoneId(level, mutPos) != 0) {
-                    contacts.add(mutPos.asLong());
+                int neighborZoneId = zoneId(level, mutPos);
+                if (neighborZoneId > 0) {
+                    contacts.computeIfAbsent(cur.asLong(), _ -> new IntArrayList()).add(neighborZoneId);
                     continue;
                 }
 
@@ -259,6 +269,10 @@ public final class AtmosHandler {
         }
 
         if (!hasOpenCell) return;
+
+//        for (IntList neighborIds : contacts.values()) {
+//            AtmosZones.get(level).addEdge(pos, neighborIds);
+//        }
 
         float temperature = temperature(level, pos);
         List<SubstanceStack> gases = airGases(temperature, blocks.size());

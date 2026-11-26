@@ -68,6 +68,10 @@ public class AtmosZone {
         blocks++;
     }
 
+    public void addBlocks(int count) {
+        blocks += count;
+    }
+
     public void removeBlock() {
         blocks--;
     }
@@ -118,9 +122,8 @@ public class AtmosZone {
      * Notifies all clients of the change.
      *
      * @param gas   The SubstanceStack representing the gas to update.
-     * @param level The level in which the gas is being updated.
      */
-    public void updateGas(SubstanceStack gas, Level level) {
+    public void addGas(SubstanceStack gas) {
         for (SubstanceStack stack : gases) {
             if (stack.canMergeWith(gas)) {
                 stack.modifyAmount(gas.getAmount());
@@ -128,7 +131,33 @@ public class AtmosZone {
             }
         }
 
-        gases.add(gas);
+        gases.add(gas.copy());
+    }
+
+    public void addGases(List<SubstanceStack> newGases) {
+        for (SubstanceStack newGas : newGases) {
+            addGas(newGas);
+        }
+    }
+
+    public void removeGas(SubstanceStack gas) {
+        Iterator<SubstanceStack> it = gases.iterator();
+        while (it.hasNext()) {
+            SubstanceStack stack = it.next();
+            if (stack.canMergeWith(gas)) {
+                stack.modifyAmount(-gas.getAmount());
+                if (stack.getAmount() <= 0) {
+                    it.remove();
+                }
+                return;
+            }
+        }
+    }
+
+    public void removeGases(List<SubstanceStack> gasesToRemove) {
+        for (SubstanceStack gas : gasesToRemove) {
+            removeGas(gas);
+        }
     }
 
     /**

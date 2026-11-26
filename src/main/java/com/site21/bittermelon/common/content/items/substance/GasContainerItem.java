@@ -117,7 +117,7 @@ public class GasContainerItem extends SubstanceContainerItem {
             if (proportionalTransferVolume > 0) {
                 SubstanceStack transferredSubstance = substance.copy();
                 transferredSubstance.setVolume(proportionalTransferVolume);
-                atmosZone.updateGas(transferredSubstance, entity.level());
+                atmosZone.addGas(transferredSubstance);
 
                 substance.modifyVolume(-proportionalTransferVolume);
                 if (substance.getVolume() <= 0.001f) {
