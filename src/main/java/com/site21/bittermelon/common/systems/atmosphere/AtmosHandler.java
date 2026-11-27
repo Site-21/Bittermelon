@@ -1,7 +1,6 @@
 package com.site21.bittermelon.common.systems.atmosphere;
 
 import com.site21.bittermelon.common.systems.atmosphere.data.AtmosChunkGrid;
-import com.site21.bittermelon.common.systems.atmosphere.data.AtmosZones;
 import com.site21.bittermelon.common.systems.substance.SubstanceStack;
 import com.site21.bittermelon.init.neoforge.BitterBlockTags;
 import com.site21.bittermelon.util.SubstanceUtil;
@@ -217,8 +216,11 @@ public final class AtmosHandler {
             }
         }
 
+        AtmosZones zones = AtmosZones.get(level);
         if (neighborIds.size() >= 2) {
-            AtmosZones.get(level).addEdge(pos, neighborIds);
+            zones.addEdge(pos, neighborIds.toIntArray());
+        } else {
+            zones.removeEdge(pos);
         }
 
         if (largestZone != null) {
