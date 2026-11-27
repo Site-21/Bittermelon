@@ -156,6 +156,7 @@ public final class AtmosHandler {
         BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
         int oldId = zoneId(level, pos);
         if (oldId != 0) {
+            // TODO: Displace gas into neighboring zones if possible
             removeAtmos(level, pos, mutPos, oldId);
         }
 

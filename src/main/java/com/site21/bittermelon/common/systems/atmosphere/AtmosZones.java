@@ -17,6 +17,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.*;
+import java.util.stream.IntStream;
+import java.util.stream.LongStream;
 
 public class AtmosZones extends SavedData {
     public static final SavedDataType<AtmosZones> TYPE;
@@ -31,13 +33,17 @@ public class AtmosZones extends SavedData {
     private final Long2IntOpenHashMap contacts = new Long2IntOpenHashMap();
     private final Int2IntMap aliases = new Int2IntOpenHashMap();
 
-    public AtmosZones(Int2ObjectMap<AtmosZone> zones, int nextId) {
+    public AtmosZones(Int2ObjectMap<AtmosZone> zones, int nextId, LongStream pending, Map<Long, int[]> edges,
+                      Map<Integer, Integer> aliases) {
         this.zones.putAll(zones);
         this.nextId = nextId;
+        pending.forEach(this.pending::add);
+        this.edges.putAll(edges);
+        this.aliases.putAll(aliases);
     }
 
     public AtmosZones() {
-        this(new Int2ObjectOpenHashMap<>(), 1);
+        this(new Int2ObjectOpenHashMap<>(), 1, LongStream.empty(), new HashMap<>(), new HashMap<>());
     }
 
     public static AtmosZones get(Level level) {
@@ -129,6 +135,7 @@ public class AtmosZones extends SavedData {
 
     public void addPending(BlockPos pos) {
         pending.add(pos.asLong());
+        setDirty();
     }
 
     public Map<Integer, AtmosZone> getZones() {
@@ -252,12 +259,13 @@ public class AtmosZones extends SavedData {
         // TODO: Flood fill the blocks of the from zone to the to zone
     }
 
-    private static AtmosZones fromList(List<AtmosZone> list, int nextId) {
+    private static AtmosZones fromList(List<AtmosZone> list, int nextId, LongStream pending, Map<Long, int[]> edges,
+                                       Map<Integer, Integer> aliases) {
         Int2ObjectMap<AtmosZone> map = new Int2ObjectOpenHashMap<>();
         for (AtmosZone zone : list) {
             map.put(zone.getId(), zone);
         }
-        return new AtmosZones(map, nextId);
+        return new AtmosZones(map, nextId, pending, edges, aliases);
     }
 
     private static long pairKey(int a, int b) {
@@ -276,6 +284,10 @@ public class AtmosZones extends SavedData {
 
     // TODO: Serialize aliases and edges
     static {
+        Codec<Long> LONG_STRING = Codec.stringResolver(i -> Long.toString(i, 10), Long::parseLong);
+        Codec<Integer> INT_STRING = Codec.stringResolver(i -> Integer.toString(i, 10), Integer::parseInt);
+        Codec<int[]> INT_ARRAY = Codec.INT_STREAM.xmap(IntStream::toArray, Arrays::stream);
+
         TYPE = new SavedDataType<>(
                 Bittermelon.identifier("atmos_zones"),
                 AtmosZones::new,
@@ -285,7 +297,16 @@ public class AtmosZones extends SavedData {
                                 .forGetter(data -> List.copyOf(data.zones.values())),
                         Codec.INT
                                 .fieldOf("next_id")
-                                .forGetter(data -> data.nextId)
+                                .forGetter(data -> data.nextId),
+                        Codec.LONG_STREAM
+                                .fieldOf("pending")
+                                .forGetter(data-> data.pending.longStream()),
+                        Codec.unboundedMap(LONG_STRING, INT_ARRAY)
+                                .fieldOf("edges")
+                                .forGetter(data -> new HashMap<>(data.edges)),
+                        Codec.unboundedMap(INT_STRING, Codec.INT)
+                                .fieldOf("aliases")
+                                .forGetter(data -> new HashMap<>(data.aliases))
                 ).apply(instance, AtmosZones::fromList)));
     }
 }
