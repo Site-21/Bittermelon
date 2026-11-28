@@ -44,7 +44,7 @@ public class Ragdoll {
     }
 
     private void makeLimb(BodyCreationSettings bcs, Vec3 origin, Vec3 attachPoint, Vec3 offset, Quat rot) {
-        makePart(bcs, (float) 0.125, (float) 0.375, (float) 0.125, origin, attachPoint, offset, rot, 1.1f, 0.9f);
+        makePart(bcs, (float) 0.125, (float) 0.375, (float) 0.125, origin, Op.star(attachPoint, rot.conjugated()), offset, Quat.sIdentity(), 1.1f, 0.9f);
     }
 
     private void makePart(BodyCreationSettings bcs, float xHalfExtent, float yHalfExtent, float zHalfExtent,
