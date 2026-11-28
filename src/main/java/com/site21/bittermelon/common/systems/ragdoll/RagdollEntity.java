@@ -75,7 +75,7 @@ public class RagdollEntity extends Entity {
 
         if (ragdoll == null) {
             Vec3 startPos = new Vec3((float) getX(), (float) getY(), (float) getZ());
-            ragdoll = new Ragdoll(PhysicsManager.getPhysicsLevel(level().dimension()).system(), startPos, getYRot());
+            ragdoll = new Ragdoll(PhysicsManager.getPhysicsLevel(level().dimension()).system(), startPos, getYRot(), getXRot());
         }
 
         ragdoll.addUniformVelocity(pushDirection);

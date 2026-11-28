@@ -18,16 +18,17 @@ public class Ragdoll {
     private final List<Body> parts = new ArrayList<>();
     private final List<Constraint> joints = new ArrayList<>();
 
-    public Ragdoll(PhysicsSystem physicsSystem, Vec3 pos, float yRot) {
+    public Ragdoll(PhysicsSystem physicsSystem, Vec3 pos, float yRot, float xRot) {
         this.physicsSystem = physicsSystem;
         Quat spawnRot = Quat.sRotation(Vec3.sAxisY(), (float) -Math.toRadians(yRot));
+        Quat headRot = Quat.sRotation(Vec3.sAxisX(), (float) Math.toRadians(xRot));
         BodyCreationSettings bcs = new BodyCreationSettings();
         bcs.setMotionType(EMotionType.Dynamic);
         bcs.setObjectLayer(MOVING);
         bcs.setFriction(0.5f);
         bcs.setRestitution(0.3f);
 
-        makePart(bcs, 0.25f, 0.25f, 0.25f, pos, new Vec3(0, 0.375f, 0), new Vec3(0.0f, -0.125f, 0.0f), spawnRot, 1, 1);
+        makePart(bcs, 0.25f, 0.25f, 0.25f, pos, new Vec3(0, 0.375f, 0), new Vec3(0.0f, -0.125f, 0.0f), Op.star(spawnRot, headRot), 1, 1);
         makeTorso(bcs, pos, new Vec3(), new Vec3(), spawnRot);
         makeLimb(bcs, pos, new Vec3(0.25f, 0.375f, 0.0f), new Vec3(-0.125f, 0.375f, 0.0f), spawnRot);
         makeLimb(bcs, pos, new Vec3(-0.25f, 0.375f, 0.0f), new Vec3(0.125f, 0.375f, 0.0f), spawnRot);
@@ -43,7 +44,7 @@ public class Ragdoll {
     }
 
     private void makeLimb(BodyCreationSettings bcs, Vec3 origin, Vec3 attachPoint, Vec3 offset, Quat rot) {
-        makePart(bcs, (float) 0.125, (float) 0.375, (float) 0.125, origin, attachPoint, offset, rot, 1.1f, 0.9f);
+        makePart(bcs, (float) 0.125, (float) 0.375, (float) 0.125, origin, Op.star(attachPoint, rot.conjugated()), offset, Quat.sIdentity(), 1.1f, 0.9f);
     }
 
     private void makePart(BodyCreationSettings bcs, float xHalfExtent, float yHalfExtent, float zHalfExtent,
