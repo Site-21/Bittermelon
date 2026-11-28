@@ -22,7 +22,7 @@ import static com.site21.bittermelon.init.neoforge.BitterAttachmentTypes.STRESS;
 import static com.site21.bittermelon.init.neoforge.BitterAttachmentTypes.STRESS_RELIEF;
 
 public class StressCommand {
-    public static final PermissionCheck PERMISSION_CHECK = new PermissionCheck.Require(Permissions.COMMANDS_ADMIN);
+    public static final PermissionCheck PERMISSION_CHECK = new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER);
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("stress")

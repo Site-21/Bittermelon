@@ -282,7 +282,6 @@ public class AtmosZones extends SavedData {
         return (int) key;
     }
 
-    // TODO: Serialize aliases and edges
     static {
         Codec<Long> LONG_STRING = Codec.stringResolver(i -> Long.toString(i, 10), Long::parseLong);
         Codec<Integer> INT_STRING = Codec.stringResolver(i -> Integer.toString(i, 10), Integer::parseInt);

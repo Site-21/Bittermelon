@@ -12,7 +12,7 @@ import net.minecraft.server.permissions.Permissions;
 import org.jetbrains.annotations.NotNull;
 
 public class MimicPlayerTestCommand {
-    public static final PermissionCheck PERMISSION_CHECK = new PermissionCheck.Require(Permissions.COMMANDS_ADMIN);
+    public static final PermissionCheck PERMISSION_CHECK = new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER);
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("mimicplayer")

@@ -34,7 +34,7 @@ import static com.site21.bittermelon.init.neoforge.BitterRegistries.SUBSTANCE_RE
 
 public class SubstanceCommand {
 
-    public static final PermissionCheck PERMISSION_CHECK = new PermissionCheck.Require(Permissions.COMMANDS_ADMIN);
+    public static final PermissionCheck PERMISSION_CHECK = new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER);
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         dispatcher.register(Commands.literal("substance")
