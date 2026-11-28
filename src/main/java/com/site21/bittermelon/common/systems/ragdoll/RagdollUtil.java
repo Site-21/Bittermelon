@@ -33,7 +33,7 @@ public final class RagdollUtil {
 
         ragdoll.setPos(pos.x, pos.y + 1, pos.z);
         ragdoll.absSnapRotationTo(owner.getYRot(), owner.getXRot());
-        ragdoll.addMotion(velocity);
+        ragdoll.addMotion(velocity.multiply(4, 4, 4));
         ragdoll.setOwner(owner);
         level.addFreshEntity(ragdoll);
     }
