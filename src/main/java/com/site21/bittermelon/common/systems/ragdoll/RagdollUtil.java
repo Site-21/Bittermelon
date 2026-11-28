@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class RagdollUtil {
     public static void ragdoll(LivingEntity entity) {
-        ragdoll(entity, entity.getDeltaMovement());
+        ragdoll(entity, entity.getKnownSpeed());
     }
 
     public static void ragdoll(LivingEntity entity, Vec3 motion) {
@@ -32,6 +32,7 @@ public final class RagdollUtil {
         }
 
         ragdoll.setPos(pos.x, pos.y + 1, pos.z);
+        ragdoll.absSnapRotationTo(owner.getYRot(), owner.getXRot());
         ragdoll.addMotion(velocity);
         ragdoll.setOwner(owner);
         level.addFreshEntity(ragdoll);
