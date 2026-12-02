@@ -137,7 +137,7 @@ public class AtmosZones extends SavedData {
 
     public void addPending(BlockPos pos) {
         pending.add(pos.asLong());
-        pending.clear();
+        failed.clear();
         setDirty();
     }
 
