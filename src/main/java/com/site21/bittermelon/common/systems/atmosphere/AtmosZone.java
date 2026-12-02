@@ -5,12 +5,20 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.site21.bittermelon.common.systems.substance.Substance;
 import com.site21.bittermelon.common.systems.substance.SubstanceStack;
 import com.site21.bittermelon.util.SubstanceUtil;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 
 import static com.site21.bittermelon.util.SubstanceUtil.GAS_CONSTANT;
 
@@ -26,6 +34,8 @@ public class AtmosZone {
     private final List<SubstanceStack> gases;
     private float temperature; // Kelvin
     private int blocks;
+    private final Long2ObjectMap<Cell> cells = new Long2ObjectOpenHashMap<>();
+    static final int[][] FACES = {{1,0,0},{0,1,0},{0,0,1}};
 
     public AtmosZone(int id, float initialTemp, List<SubstanceStack> initialGasses, int blocks) {
         this.id = id;
@@ -117,6 +127,26 @@ public class AtmosZone {
         }
     }
 
+    public void addGasAt(SubstanceStack gas, BlockPos pos) {
+        addGas(gas);
+        Cell cell = cells.get(cellKey(pos));
+        if (cell != null) {
+            cell.moles.addTo(gas.getSubstance(), gas.getAmount());
+        }
+    }
+
+    public void buildCells(LongOpenHashSet blocks) {
+        var it = blocks.iterator();
+        while (it.hasNext()) {
+            long p = it.nextLong();
+            BlockPos pos = BlockPos.of(p);
+            long key = cellKey(pos);
+            Cell cell = cells.computeIfAbsent(key, _ -> new Cell());
+            cell.addBlock();
+            cell.addPosition(pos);
+        }
+    }
+
     /**
      * Updates the amount of a specific gas in this atmosphere instance, adding it if not present.
      * Notifies all clients of the change.
@@ -167,5 +197,98 @@ public class AtmosZone {
      */
     public boolean containsGas(Substance gas) {
         return gases.stream().anyMatch(stack -> stack.getSubstance().equals(gas));
+    }
+
+    public void diffuse(ServerLevel level) {
+        if (cells.isEmpty()) return;
+
+        for (var entry : cells.long2ObjectEntrySet()) {
+            long key = entry.getLongKey();
+            Cell from = entry.getValue();
+            int x = BlockPos.getX(key);
+            int y = BlockPos.getY(key);
+            int z = BlockPos.getZ(key);
+            for (int[] face : FACES) {
+                long facingKey = BlockPos.asLong(x + face[0], y + face[1], z + face[2]);
+                Cell to = cells.get(facingKey);
+                if (to == null) continue;
+                for (Substance gas : from.moles.keySet()) {
+                    diffuse(from, to, gas);
+                }
+
+                for (Substance gas : to.moles.keySet()) {
+                    if (!from.moles.containsKey(gas)) {
+                        diffuse(to, from, gas);
+                    }
+                }
+            }
+
+            if (!from.moles.isEmpty()) {
+                for (BlockPos pos : from.positions) {
+                    level.sendParticles(
+                            ParticleTypes.CAMPFIRE_SIGNAL_SMOKE,
+                            pos.getX() + 0.5,
+                            pos.getY() + 0.5,
+                            pos.getZ() + 0.5,
+                            2,
+                            0,
+                            0,
+                            0,
+                            0
+                    );
+                }
+
+            }
+        }
+
+        for (Cell cell : cells.values()) {
+            cell.applyDelta();
+        }
+    }
+
+    private void diffuse(Cell from, Cell to, Substance gas) {
+        float rate = 0.5f / Mth.sqrt(gas.getMolarMass());
+        float maxRate = (1f / 7f) * Math.min(from.blocks, to.blocks);
+        float molesMoved = Math.min(rate, maxRate) * (from.concentration(gas) - to.concentration(gas));
+        from.delta(gas, -molesMoved);
+        to.delta(gas, molesMoved);
+    }
+
+    private long cellKey(BlockPos pos) {
+        return BlockPos.asLong(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
+    }
+
+    public static class Cell {
+        int blocks = 0;
+        Set<BlockPos> positions = new HashSet<>();
+        final Object2FloatOpenHashMap<Substance> moles = new Object2FloatOpenHashMap<>();
+        final Object2FloatOpenHashMap<Substance> delta = new Object2FloatOpenHashMap<>();
+
+        float moles(Substance substance) {
+            return moles.getFloat(substance);
+        }
+
+        float concentration(Substance substance) {
+            return moles(substance) / blocks;
+        }
+
+        void delta(Substance substance, float d) {
+            delta.addTo(substance, d);
+        }
+
+        void applyDelta() {
+            for (var change : delta.object2FloatEntrySet()) {
+                moles.addTo(change.getKey(), change.getFloatValue());
+            }
+            delta.clear();
+        }
+
+        void addBlock() {
+            blocks++;
+        }
+
+        void addPosition(BlockPos pos) {
+            positions.add(pos);
+        }
     }
 }

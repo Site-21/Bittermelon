@@ -6,10 +6,7 @@ import com.site21.bittermelon.Bittermelon;
 import com.site21.bittermelon.common.systems.substance.SubstanceStack;
 import com.site21.bittermelon.util.SubstanceUtil;
 import it.unimi.dsi.fastutil.ints.*;
-import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.longs.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -32,6 +29,7 @@ public class AtmosZones extends SavedData {
     private final Long2ObjectMap<int[]> edges = new Long2ObjectOpenHashMap<>();
     private final Long2IntOpenHashMap contacts = new Long2IntOpenHashMap();
     private final Int2IntMap aliases = new Int2IntOpenHashMap();
+    private final LongOpenHashSet failed = new LongOpenHashSet();
 
     public AtmosZones(Int2ObjectMap<AtmosZone> zones, int nextId, LongStream pending, Map<Long, int[]> edges,
                       Map<Integer, Integer> aliases) {
@@ -59,13 +57,17 @@ public class AtmosZones extends SavedData {
         // 64 is arbitrary, maybe replace it with a time limit or something
         while (!pending.isEmpty() && processed < 64) {
             BlockPos pos = BlockPos.of(pending.removeFirstLong());
-            AtmosHandler.updateAtmosphere(level, pos);
+            AtmosHandler.updateAtmosphere(level, pos, failed);
             processed++;
             dirty = true;
         }
 
         if (level.getGameTime() % 20 == 0) {
             dirty |= processEdges();
+
+            for (AtmosZone zone : zones.values()) {
+                zone.diffuse(level);
+            }
         }
 
         if (dirty) {
@@ -135,6 +137,7 @@ public class AtmosZones extends SavedData {
 
     public void addPending(BlockPos pos) {
         pending.add(pos.asLong());
+        pending.clear();
         setDirty();
     }
 

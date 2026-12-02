@@ -113,7 +113,7 @@ public class SubstanceStack implements DataComponentHolder, MutableDataComponent
         if (this == other) {
             return true;
         } else {
-            return Objects.equals(components, other.components) && substance == other.getSubstance();
+            return substance == other.getSubstance() && Objects.equals(components, other.components);
         }
     }
 
@@ -141,7 +141,7 @@ public class SubstanceStack implements DataComponentHolder, MutableDataComponent
         if (stack == other) {
             return true;
         } else {
-            return Objects.equals(stack.components, other.components) && stack.substance == other.substance;
+            return stack.substance == other.substance && Objects.equals(stack.components, other.components);
         }
     }
 

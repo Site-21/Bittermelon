@@ -105,15 +105,12 @@ public final class AtmosHandler {
      * @param pos   The position at which to release the gas.
      * @param gas   The gas to release.
      */
-    public static void releaseGas(@NotNull ServerLevel level, BlockPos pos, @NotNull SubstanceStack gas) {
-        if (level.isClientSide()) return;
-
-        AtmosZone instance = getZoneAt(level, pos);
-        if (instance != null) {
-            gas.setAmount(gas.getAmount());
-            instance.addGas(gas);
+    public static void releaseGas( ServerLevel level, BlockPos pos, SubstanceStack gas) {
+        AtmosZone zone = getZoneAt(level, pos);
+        if (zone != null) {
+            zone.addGasAt(gas, pos);
         } else {
-            addAtmosphere(level, pos, 0, List.of(gas));
+            // addAtmosphere(level, pos, 0, List.of(gas));
         }
     }
 
@@ -140,7 +137,7 @@ public final class AtmosHandler {
      */
     public static void addAtmosphere(@NotNull ServerLevel level, BlockPos startPos, float temperature, List<SubstanceStack> gasses) {
         AtmosZone newInstance = new AtmosZone(0, temperature, gasses);
-        updateAtmosphere(level, startPos);
+        updateAtmosphere(level, startPos, null);
         AtmosZones.get(level).addAtmosInstance(newInstance);
     }
 
@@ -150,7 +147,7 @@ public final class AtmosHandler {
      * @param level The level in which to update the atmosphere.
      * @param pos   The starting position for the flood fill.
      */
-    public static void updateAtmosphere(ServerLevel level, BlockPos pos) {
+    public static void updateAtmosphere(ServerLevel level, BlockPos pos, LongOpenHashSet failed) {
         if (!level.isLoaded(pos)) return;
         BlockState state = level.getBlockState(pos);
         BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
@@ -164,7 +161,7 @@ public final class AtmosHandler {
 
         // if the block is not part of a zone still, try to create a new zone
         if (zoneId(level, pos) == 0) {
-            tryCreateZone(level, pos);
+            tryCreateZone(level, pos, failed);
         }
 
         for (Direction dir : DIRECTIONS) {
@@ -172,7 +169,7 @@ public final class AtmosHandler {
             mutPos.setWithOffset(pos, dir);
             if (!level.isLoaded(mutPos)) continue;
             if (zoneId(level, mutPos) != 0) continue;
-            tryCreateZone(level, mutPos.immutable());
+            tryCreateZone(level, mutPos.immutable(), failed);
         }
     }
 
@@ -231,7 +228,8 @@ public final class AtmosHandler {
         }
     }
 
-    private static void tryCreateZone(ServerLevel level, BlockPos pos) {
+    private static void tryCreateZone(ServerLevel level, BlockPos pos, LongOpenHashSet failed) {
+        if (failed.contains(pos.asLong())) return;
         if (!openAnywhere(level.getBlockState(pos))) return;
 
         LongOpenHashSet blocks = new LongOpenHashSet();
@@ -245,7 +243,10 @@ public final class AtmosHandler {
         BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
         while (!queue.isEmpty()) {
             BlockPos cur = queue.poll();
-            if (isUnderOpenSky(level, cur)) return;
+            if (isUnderOpenSky(level, cur)) {
+                failed.addAll(blocks);
+                return;
+            }
 
             BlockState state = level.getBlockState(cur);
             // this prevents creating pockets in partly open areas like doors
@@ -255,7 +256,10 @@ public final class AtmosHandler {
                 if (!faceOpen(state, dir)) continue;
                 mutPos.setWithOffset(cur, dir);
 
-                if (!level.isLoaded(mutPos)) return;
+                if (!level.isLoaded(mutPos)) {
+                    failed.addAll(blocks);
+                    return;
+                }
                 if (!faceOpen(level.getBlockState(mutPos), dir.getOpposite())) continue;
                 int neighborZoneId = zoneId(level, mutPos);
                 if (neighborZoneId > 0) {
@@ -264,13 +268,19 @@ public final class AtmosHandler {
                 }
 
                 if (blocks.add(mutPos.asLong())) {
-                    if (blocks.size() > 8192) return;
+                    if (blocks.size() > 8192) {
+                        failed.addAll(blocks);
+                        return;
+                    }
                     queue.add(mutPos.immutable());
                 }
             }
         }
 
-        if (!hasOpenCell) return;
+        if (!hasOpenCell) {
+            failed.addAll(blocks);
+            return;
+        }
 
 //        for (IntList neighborIds : contacts.values()) {
 //            AtmosZones.get(level).addEdge(pos, neighborIds);
@@ -436,6 +446,7 @@ public final class AtmosHandler {
 
         AtmosZones zones = AtmosZones.get(level);
         AtmosZone zone = new AtmosZone(zones.getNextId(), temperature, gases, blocks.size());
+        zone.buildCells(blocks);
         zones.addAtmosInstance(zone);
 
         for (long blockLong : blocks) {
