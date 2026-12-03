@@ -18,6 +18,7 @@ import com.site21.bittermelon.common.content.blocks.flamingo.FlamingoBlockRender
 import com.site21.bittermelon.common.content.blocks.wallwriting.client.WallWritingRenderer;
 import com.site21.bittermelon.common.content.entities.cage.client.CageRenderer;
 import com.site21.bittermelon.common.content.entities.chicken.client.ChickenRenderer;
+import com.site21.bittermelon.common.content.entities.chocolate.client.ChocolateMobRenderer;
 import com.site21.bittermelon.common.content.entities.fluidprojectile.FluidProjectileRenderer;
 import com.site21.bittermelon.common.content.entities.mimicplayer.Mimic;
 import com.site21.bittermelon.common.content.entities.mimicplayer.client.MimicRenderer;
@@ -182,6 +183,7 @@ public class ClientSetup {
         );
         event.registerEntityRenderer(SCP_025_FR.get(), SCP025FRRenderer::new);
         event.registerEntityRenderer(RAGDOLL.get(), RagdollRenderer::new);
+        event.registerEntityRenderer(CHOCOLATE_MOB.get(), ChocolateMobRenderer::new);
         event.registerBlockEntityRenderer(BitterBlockEntities.THERMOMETER_BLOCK_ENTITY.get(), ThermometerRenderer::new);
         event.registerBlockEntityRenderer(BitterBlockEntities.INTERCOM_BLOCK_ENTITY.get(), PhoneCordRenderer::new);
         event.registerBlockEntityRenderer(BitterBlockEntities.LARGE_SLIDING_DOOR_BLOCK_ENTITY.get(), LargeSlidingDoorRenderer::new);
@@ -190,6 +192,11 @@ public class ClientSetup {
         event.registerBlockEntityRenderer(BitterBlockEntities.TELEVISION_BLOCK_ENTITY.get(), TelevisionRenderer::new);
         event.registerBlockEntityRenderer(BitterBlockEntities.PLASTIC_FLAMINGO_BLOCK_ENTITY.get(), FlamingoBlockRenderer::new);
         event.registerBlockEntityRenderer(BitterBlockEntities.DRUM_BLOCK_ENTITY.get(), DrumBlockRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerRenderPipelines(@NotNull RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(BitterRenderPipelines.CHOCOLATE_PIPELINE);
     }
 
     @SubscribeEvent

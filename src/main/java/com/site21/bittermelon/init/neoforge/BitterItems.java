@@ -11,6 +11,7 @@ import com.site21.bittermelon.common.content.items.mop.MopItem;
 import com.site21.bittermelon.common.content.items.repairtool.RepairToolItem;
 import com.site21.bittermelon.common.content.items.scps.SCP005Item;
 import com.site21.bittermelon.common.content.items.scps.SCP109Item;
+import com.site21.bittermelon.common.content.items.scps.SCP5695;
 import com.site21.bittermelon.common.content.items.scps.scp1079.SCP1079CandyItem;
 import com.site21.bittermelon.common.content.items.scps.scp1079.SCP1079Item;
 import com.site21.bittermelon.common.content.items.scps.scp377.SCP3771Item;
@@ -600,6 +601,9 @@ public class BitterItems {
                                             .withStyle(ChatFormatting.DARK_GRAY)
                             )))
             ));
+
+    public static final DeferredItem<SCP5695> SCP_5695 = ITEMS.registerItem("scp_5695",
+            properties -> new SCP5695(properties.stacksTo(1)));
 
     public static final DeferredItem<Item> METAL_ROD = ITEMS.registerSimpleItem("metal_rod");
 

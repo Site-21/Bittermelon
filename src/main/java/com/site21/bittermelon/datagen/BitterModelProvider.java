@@ -157,6 +157,7 @@ public class BitterModelProvider extends ModelProvider {
         itemModels.generateFlatItem(SCP_1079_CANDY.get(), ModelTemplates.FLAT_ITEM);
         generateSCP815(itemModels);
         itemModels.generateFlatItem(SCP_815_SNAKE_HAND.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(SCP_5695.get(), ModelTemplates.FLAT_ITEM);
         generateHandgun(itemModels);
 
         // SCP Spawn Eggs
