@@ -46,7 +46,6 @@ public class ChocolateMob extends Entity {
 
     private @Nullable LivingEntity original;
     private int eatStage;
-    private final int maxEatStage = 5;
     private float health;
 
     public ChocolateMob(EntityType<?> type, Level level) {
@@ -118,8 +117,7 @@ public class ChocolateMob extends Entity {
     }
 
     public void setOriginal(LivingEntity entity) {
-        // TODO: Handle health better, mobs like guardians should take way longer to eat
-        health = Math.min(entity.getHealth(), 10);
+        health = entity.getMaxHealth();
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registryAccess());
         if (entity.saveAsPassenger(output)) {
             entityData.set(DATA_ORIGINAL, output.buildResult());

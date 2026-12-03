@@ -5,7 +5,6 @@ import com.site21.bittermelon.init.neoforge.BitterEntities;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EntityTypeTags;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -26,11 +25,12 @@ public class SCP5695 extends Item {
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
         if (!(entity.level() instanceof ServerLevel level)) return false;
         if (level.getGameTime() % 20 != 0) return false;
+        if (!entity.isInWater()) return false;
 
         List<LivingEntity> entities = level.getEntitiesOfClass(
                 LivingEntity.class,
                 entity.getBoundingBox().inflate(RADIUS),
-                e -> e.is(EntityTypeTags.AQUATIC)
+                 e -> e.is(EntityTypeTags.AQUATIC) && e.isInWater()
         );
 
         Collections.shuffle(entities);

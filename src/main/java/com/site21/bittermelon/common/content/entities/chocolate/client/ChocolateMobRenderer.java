@@ -72,6 +72,7 @@ public class ChocolateMobRenderer extends EntityRenderer<ChocolateMob, Chocolate
         state.damageTime = entity.getDamage(partialTicks);
         state.id = entity.getId();
         state.eatStage = entity.getEatStage();
+        state.maxStage = original.getMaxHealth();
     }
 
     @Override
@@ -157,7 +158,8 @@ public class ChocolateMobRenderer extends EntityRenderer<ChocolateMob, Chocolate
             List<ModelPart> order = new ArrayList<>(leaves);
             Util.shuffle(order, RandomSource.create(state.id));
             order.addAll(parents);
-            int hidden = Math.min(state.eatStage, order.size() - 1);
+            int stage = Mth.floor((order.size() / state.maxStage) * state.eatStage);
+            int hidden = Math.min(stage, order.size() - 1);
             for (int i = 0; i < hidden; i++) {
                 order.get(i).visible = false;
             }

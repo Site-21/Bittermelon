@@ -15,4 +15,5 @@ public class ChocolateMobState extends EntityRenderState {
     float damageTime;
     int id;
     int eatStage;
+    float maxStage;
 }
