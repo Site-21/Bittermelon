@@ -27,6 +27,8 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.entity.animal.squid.Squid;
@@ -35,10 +37,11 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
+import java.util.*;
 
 public class ChocolateMobRenderer extends EntityRenderer<ChocolateMob, ChocolateMobState> {
     private final EmptyCollector emptyCollector = new EmptyCollector();
+    private final Map<Model<?>, ChocolateModel> models = new IdentityHashMap<>();
 
     public ChocolateMobRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -67,6 +70,8 @@ public class ChocolateMobRenderer extends EntityRenderer<ChocolateMob, Chocolate
         state.hurtTime = entity.getHurtTime(partialTicks);
         state.hurtDirection = entity.getHurtDirection();
         state.damageTime = entity.getDamage(partialTicks);
+        state.id = entity.getId();
+        state.eatStage = entity.getEatStage();
     }
 
     @Override
@@ -102,9 +107,11 @@ public class ChocolateMobRenderer extends EntityRenderer<ChocolateMob, Chocolate
                 camera
         );
 
+        ChocolateModel model = models.computeIfAbsent(renderer.getModel(), _ -> new ChocolateModel(renderer.getModel()));
+
         collector.submitModel(
-                renderer.getModel(),
-                original,
+                model,
+                state,
                 poseStack,
                 BitterRenderTypes.chocolate(renderer.getTextureLocation(original)),
                 state.lightCoords,
@@ -114,6 +121,47 @@ public class ChocolateMobRenderer extends EntityRenderer<ChocolateMob, Chocolate
         );
 
         poseStack.popPose();
+    }
+
+    private static class ChocolateModel extends Model<ChocolateMobState> {
+        private final List<ModelPart> leaves = new ArrayList<>();
+        private final List<ModelPart> parents = new ArrayList<>();
+
+        ChocolateModel(Model<?> source) {
+            super(copy(source.root()), source.renderType());
+            for (ModelPart part : allParts().reversed()) {
+                if (part.cubes.isEmpty()) continue;
+
+                if (part.children.isEmpty()) {
+                    leaves.add(part);
+                } else {
+                    parents.add(part);
+                }
+            }
+        }
+
+        private static ModelPart copy(ModelPart source) {
+            Map<String, ModelPart> children = new LinkedHashMap<>();
+            source.children.forEach((name, child) -> children.put(name, copy(child)));
+            ModelPart copyPart = new ModelPart(source.cubes, children);
+            copyPart.setInitialPose(source.getInitialPose());
+            copyPart.resetPose();
+            return copyPart;
+        }
+
+        @Override
+        public void setupAnim(ChocolateMobState state) {
+            for (ModelPart part : allParts()) {
+                part.visible = true;
+            }
+            List<ModelPart> order = new ArrayList<>(leaves);
+            Util.shuffle(order, RandomSource.create(state.id));
+            order.addAll(parents);
+            int hidden = Math.min(state.eatStage, order.size() - 1);
+            for (int i = 0; i < hidden; i++) {
+                order.get(i).visible = false;
+            }
+        }
     }
 
     private static class EmptyCollector implements SubmitNodeCollector {

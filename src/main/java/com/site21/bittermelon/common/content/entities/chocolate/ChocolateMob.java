@@ -10,9 +10,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -28,7 +32,7 @@ public class ChocolateMob extends Entity {
     private static final float FLOAT_HEIGHT = 0.1f;
     private static final float FLOAT_SPEED = 0.99f;
     private static final int HURT_DURATION = 10;
-    private static final float BREAK_DAMAGE = 40.0f;
+    private static final ItemStack PARTICLE_ITEM = Items.COCOA_BEANS.getDefaultInstance();
     private static final EntityDataAccessor<CompoundTag> DATA_ORIGINAL =
             SynchedEntityData.defineId(ChocolateMob.class, BitterDataSerializers.COMPOUND_TAG.get());
     private static final EntityDataAccessor<Long> DATA_LAST_HURT =
@@ -37,8 +41,13 @@ public class ChocolateMob extends Entity {
             SynchedEntityData.defineId(ChocolateMob.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_DAMAGE =
             SynchedEntityData.defineId(ChocolateMob.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> DATA_EAT_STAGE =
+            SynchedEntityData.defineId(ChocolateMob.class, EntityDataSerializers.INT);
 
     private @Nullable LivingEntity original;
+    private int eatStage;
+    private final int maxEatStage = 5;
+    private float health;
 
     public ChocolateMob(EntityType<?> type, Level level) {
         super(type, level);
@@ -109,6 +118,8 @@ public class ChocolateMob extends Entity {
     }
 
     public void setOriginal(LivingEntity entity) {
+        // TODO: Handle health better, mobs like guardians should take way longer to eat
+        health = Math.min(entity.getHealth(), 10);
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registryAccess());
         if (entity.saveAsPassenger(output)) {
             entityData.set(DATA_ORIGINAL, output.buildResult());
@@ -144,6 +155,7 @@ public class ChocolateMob extends Entity {
         builder.define(DATA_LAST_HURT, 0L);
         builder.define(DATA_HURT_DIRECTION, 1);
         builder.define(DATA_DAMAGE, 0.0f);
+        builder.define(DATA_EAT_STAGE, 0);
     }
 
     @Override
@@ -168,15 +180,15 @@ public class ChocolateMob extends Entity {
 
         makeSound(SoundEvents.PACKED_MUD_HIT, 1.0f);
 
-        float newDamage = getDamage(0.0f) + damage * 10.0f;
+        health -= damage;
         entityData.set(DATA_HURT_DIRECTION, -getHurtDirection());
-        entityData.set(DATA_DAMAGE, newDamage);
+        entityData.set(DATA_DAMAGE, getDamage(0.0f) + damage * 10.0f);
         entityData.set(DATA_LAST_HURT, level.getGameTime());
         markHurt();
         gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
 
         boolean instakill = source.getEntity() instanceof Player player && player.getAbilities().instabuild;
-        if (instakill || newDamage > BREAK_DAMAGE) {
+        if (instakill || health <= 0.0f) {
             discard();
             makeSound(SoundEvents.PACKED_MUD_BREAK, 1.0f);
         }
@@ -205,6 +217,33 @@ public class ChocolateMob extends Entity {
     }
 
     @Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        player.spawnItemParticles(PARTICLE_ITEM, 5);
+        if (level().isClientSide()) return InteractionResult.SUCCESS;
+
+        setEatStage(eatStage + 1);
+        makeSound(SoundEvents.GENERIC_EAT.value(), 1.0f);
+        // TODO: Balanced food values and maybe prevent player from eating if they are full?
+        player.getFoodData().eat(1, 0.1f);
+
+        if (eatStage >= health) {
+            discard();
+            makeSound(SoundEvents.PLAYER_BURP, 1.0f);
+        }
+
+        return InteractionResult.SUCCESS;
+    }
+
+    public void setEatStage(int stage) {
+        eatStage = stage;
+        entityData.set(DATA_EAT_STAGE, stage);
+    }
+
+    public int getEatStage() {
+        return entityData.get(DATA_EAT_STAGE);
+    }
+
+    @Override
     protected AABB makeBoundingBox(Vec3 position) {
         return original == null
                 ? super.makeBoundingBox(position)
@@ -214,10 +253,14 @@ public class ChocolateMob extends Entity {
     @Override
     protected void readAdditionalSaveData(ValueInput valueInput) {
         valueInput.read("Original", CompoundTag.CODEC).ifPresent(tag -> entityData.set(DATA_ORIGINAL, tag));
+        setEatStage(valueInput.getIntOr("EatStage", 0));
+        health = valueInput.getFloatOr("Health", 0.0f);
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput valueOutput) {
         valueOutput.store("Original", CompoundTag.CODEC, entityData.get(DATA_ORIGINAL));
+        valueOutput.putInt("EatStage", eatStage);
+        valueOutput.putFloat("Health", health);
     }
 }

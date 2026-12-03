@@ -10,7 +10,9 @@ public class ChocolateMobState extends EntityRenderState {
     @Nullable LivingEntityRenderer<?, LivingEntityRenderState, ?> originalRenderer;
     boolean flipped;
     float yRot;
-    public int hurtDirection;
-    public float hurtTime;
-    public float damageTime;
+    int hurtDirection;
+    float hurtTime;
+    float damageTime;
+    int id;
+    int eatStage;
 }
