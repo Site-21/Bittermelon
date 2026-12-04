@@ -1,6 +1,7 @@
 package com.site21.bittermelon.common.content.entities.chocolate;
 
 import com.site21.bittermelon.init.neoforge.BitterDataSerializers;
+import com.site21.bittermelon.init.neoforge.BitterEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -9,6 +10,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -17,6 +20,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -28,10 +32,14 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
+import java.util.List;
+
 public class ChocolateMob extends Entity {
     private static final float FLOAT_HEIGHT = 0.1f;
     private static final float FLOAT_SPEED = 0.99f;
     private static final int HURT_DURATION = 10;
+    private static final double INFECT_RADIUS = 512.0;
     private static final ItemStack PARTICLE_ITEM = Items.COCOA_BEANS.getDefaultInstance();
     private static final EntityDataAccessor<CompoundTag> DATA_ORIGINAL =
             SynchedEntityData.defineId(ChocolateMob.class, BitterDataSerializers.COMPOUND_TAG.get());
@@ -47,14 +55,10 @@ public class ChocolateMob extends Entity {
     private @Nullable LivingEntity original;
     private int eatStage;
     private float health;
+    private boolean infectious = false;
 
     public ChocolateMob(EntityType<?> type, Level level) {
         super(type, level);
-    }
-
-    @Override
-    protected double getDefaultGravity() {
-        return 0.04;
     }
 
     @Override
@@ -105,6 +109,61 @@ public class ChocolateMob extends Entity {
                 needsSync = true;
             }
         }
+
+        infect();
+    }
+
+    private void infect() {
+        if (!isInfectious()) return;
+        if (!(level() instanceof ServerLevel level)) return;
+        if (level.getGameTime() % 20 != 0) return;
+        if (!isInWater()) return;
+
+        List<LivingEntity> entities = level.getEntitiesOfClass(
+                LivingEntity.class,
+                getBoundingBox().inflate(INFECT_RADIUS),
+                e -> e.is(EntityTypeTags.AQUATIC) && e.isInWater()
+        );
+
+        Collections.shuffle(entities);
+
+        int spawned = 0;
+        for (LivingEntity aquatic : entities) {
+            if (!waterPathTo(aquatic)) continue;
+
+            ChocolateMob chocolate = BitterEntities.CHOCOLATE_MOB.get().create(level, EntitySpawnReason.TRIGGERED);
+            if (chocolate == null) continue;
+            chocolate.setOriginal(aquatic);
+            chocolate.setPos(aquatic.getPosition(0));
+            chocolate.setYRot(aquatic.getYRot());
+            level.addFreshEntity(chocolate);
+            aquatic.discard();
+
+            level.playSound(
+                    null,
+                    aquatic.getX(),
+                    aquatic.getY(),
+                    aquatic.getZ(),
+                    SoundEvents.BUBBLE_POP,
+                    chocolate.getSoundSource(),
+                    1.0f,
+                    0.8f + level.getRandom().nextFloat() * 0.4f
+            );
+
+            if (++spawned >= 10) break;
+        }
+    }
+
+    private boolean waterPathTo(Entity target) {
+        Vec3 from = position().add(0, 0.1, 0);
+        Vec3 to = target.position().add(0, 0.1, 0);
+        return BlockGetter.traverseBlocks(from, to, level(),
+                (level, pos) -> {
+                    if (!level.isLoaded(pos) || !level.getFluidState(pos).is(FluidTags.WATER)) return Boolean.FALSE;
+                    return null;
+                },
+                _ -> Boolean.TRUE
+        );
     }
 
     public void setFluidMovement(double multiplier) {
@@ -154,6 +213,11 @@ public class ChocolateMob extends Entity {
         builder.define(DATA_HURT_DIRECTION, 1);
         builder.define(DATA_DAMAGE, 0.0f);
         builder.define(DATA_EAT_STAGE, 0);
+    }
+
+    @Override
+    protected double getDefaultGravity() {
+        return 0.04;
     }
 
     @Override
@@ -241,6 +305,14 @@ public class ChocolateMob extends Entity {
         return entityData.get(DATA_EAT_STAGE);
     }
 
+    public void setInfectious(boolean infectious) {
+        this.infectious = infectious;
+    }
+
+    public boolean isInfectious() {
+        return infectious;
+    }
+
     @Override
     protected AABB makeBoundingBox(Vec3 position) {
         return original == null
@@ -253,6 +325,7 @@ public class ChocolateMob extends Entity {
         valueInput.read("Original", CompoundTag.CODEC).ifPresent(tag -> entityData.set(DATA_ORIGINAL, tag));
         setEatStage(valueInput.getIntOr("EatStage", 0));
         health = valueInput.getFloatOr("Health", 0.0f);
+        infectious = valueInput.getBooleanOr("Infectious", false);
     }
 
     @Override
@@ -260,5 +333,6 @@ public class ChocolateMob extends Entity {
         valueOutput.store("Original", CompoundTag.CODEC, entityData.get(DATA_ORIGINAL));
         valueOutput.putInt("EatStage", eatStage);
         valueOutput.putFloat("Health", health);
+        valueOutput.putBoolean("Infectious", infectious);
     }
 }

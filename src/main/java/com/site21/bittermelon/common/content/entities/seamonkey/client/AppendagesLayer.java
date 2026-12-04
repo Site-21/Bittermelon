@@ -47,8 +47,6 @@ public class AppendagesLayer<S extends LivingEntityRenderState, M extends Entity
                             renderType,
                             lightCoords,
                             LivingEntityRenderer.getOverlayCoords(state, 0.0F),
-                            0,
-                            null,
                             state.outlineColor,
                             null
                     );

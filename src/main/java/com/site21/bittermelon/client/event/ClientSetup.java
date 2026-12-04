@@ -20,6 +20,7 @@ import com.site21.bittermelon.common.content.entities.cage.client.CageRenderer;
 import com.site21.bittermelon.common.content.entities.chicken.client.ChickenRenderer;
 import com.site21.bittermelon.common.content.entities.chocolate.client.ChocolateMobRenderer;
 import com.site21.bittermelon.common.content.entities.fluidprojectile.FluidProjectileRenderer;
+import com.site21.bittermelon.common.content.entities.goldfish.client.GoldfishRenderer;
 import com.site21.bittermelon.common.content.entities.mimicplayer.Mimic;
 import com.site21.bittermelon.common.content.entities.mimicplayer.client.MimicRenderer;
 import com.site21.bittermelon.common.content.entities.scp025fr.client.SCP025FRRenderer;
@@ -184,6 +185,7 @@ public class ClientSetup {
         event.registerEntityRenderer(SCP_025_FR.get(), SCP025FRRenderer::new);
         event.registerEntityRenderer(RAGDOLL.get(), RagdollRenderer::new);
         event.registerEntityRenderer(CHOCOLATE_MOB.get(), ChocolateMobRenderer::new);
+        event.registerEntityRenderer(GOLDFISH.get(), GoldfishRenderer::new);
         event.registerBlockEntityRenderer(BitterBlockEntities.THERMOMETER_BLOCK_ENTITY.get(), ThermometerRenderer::new);
         event.registerBlockEntityRenderer(BitterBlockEntities.INTERCOM_BLOCK_ENTITY.get(), PhoneCordRenderer::new);
         event.registerBlockEntityRenderer(BitterBlockEntities.LARGE_SLIDING_DOOR_BLOCK_ENTITY.get(), LargeSlidingDoorRenderer::new);

@@ -58,6 +58,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.*;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
@@ -603,7 +604,10 @@ public class BitterItems {
             ));
 
     public static final DeferredItem<SCP5695> SCP_5695 = ITEMS.registerItem("scp_5695",
-            properties -> new SCP5695(properties.stacksTo(1)));
+            properties -> new SCP5695(properties
+                            .stacksTo(1)
+                            .food(Foods.COOKIE)
+            ));
 
     public static final DeferredItem<Item> METAL_ROD = ITEMS.registerSimpleItem("metal_rod");
 

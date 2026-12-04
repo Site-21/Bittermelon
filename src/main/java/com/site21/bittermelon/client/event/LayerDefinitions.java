@@ -3,6 +3,7 @@ package com.site21.bittermelon.client.event;
 import com.site21.bittermelon.Bittermelon;
 import com.site21.bittermelon.common.content.blocks.electronics.largeslidingdoor.client.LargeSlidingDoorModel;
 import com.site21.bittermelon.common.content.entities.chicken.client.ChickenModel;
+import com.site21.bittermelon.common.content.entities.goldfish.client.GoldfishModel;
 import com.site21.bittermelon.common.content.entities.scp025fr.client.SCP025FRBodyModel;
 import com.site21.bittermelon.common.content.entities.scp025fr.client.SCP025FRModel;
 import com.site21.bittermelon.common.content.entities.scp025fr.client.SCP025FRTailModel;
@@ -107,6 +108,11 @@ public class LayerDefinitions {
             "main"
     );
 
+    public static final ModelLayerLocation GOLDFISH_LAYER = new ModelLayerLocation(
+            Identifier.fromNamespaceAndPath(Bittermelon.MOD_ID, "goldfish"),
+            "main"
+    );
+
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.@NotNull RegisterLayerDefinitions event) {
         event.registerLayerDefinition(SCP_131_LAYER, SCP131Model::createBodyLayer);
@@ -125,5 +131,6 @@ public class LayerDefinitions {
         event.registerLayerDefinition(SCP_025_FR_BODY_LAYER, SCP025FRBodyModel::createBodyLayer);
         event.registerLayerDefinition(SCP_025_FR_TAIL_LAYER, SCP025FRTailModel::createBodyLayer);
         event.registerLayerDefinition(SCP_815_SNAKE_LAYER, SCP815SnakeModel::createBodyLayer);
+        event.registerLayerDefinition(GOLDFISH_LAYER, GoldfishModel::createBodyLayer);
     }
 }

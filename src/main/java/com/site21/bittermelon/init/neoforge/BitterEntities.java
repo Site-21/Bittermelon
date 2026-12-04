@@ -6,6 +6,7 @@ import com.site21.bittermelon.common.content.entities.cage.Cage;
 import com.site21.bittermelon.common.content.entities.chicken.Chicken;
 import com.site21.bittermelon.common.content.entities.chocolate.ChocolateMob;
 import com.site21.bittermelon.common.content.entities.fluidprojectile.FluidProjectile;
+import com.site21.bittermelon.common.content.entities.goldfish.Goldfish;
 import com.site21.bittermelon.common.content.entities.mimicplayer.Mimic;
 import com.site21.bittermelon.common.content.entities.scp025fr.SCP025FR;
 import com.site21.bittermelon.common.content.entities.scp131.SCP131;
@@ -137,6 +138,13 @@ public class BitterEntities {
                     .noLootTable()
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, Bittermelon.identifier("chocolate_mob"))));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Goldfish>> GOLDFISH = ENTITY_TYPES.register("goldfish",
+            () -> EntityType.Builder.of(Goldfish::new, MobCategory.WATER_AMBIENT)
+                    .sized(0.5f, 0.4f)
+                    .eyeHeight(0.26f)
+                    .clientTrackingRange(4)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Bittermelon.identifier("goldfish"))));
+
     public static void register(IEventBus eventBus) {
         ENTITY_TYPES.register(eventBus);
         eventBus.addListener(BitterEntities::registerAttributes);
@@ -155,5 +163,6 @@ public class BitterEntities {
         event.put(MIMIC.get(), Mimic.createAttributes().build());
         event.put(SCP_025_FR.get(), SCP025FR.createAttributes().build());
         event.put(SCP_815_SNAKE.get(), SCP815Snake.createLivingAttributes().build());
+        event.put(GOLDFISH.get(), Goldfish.createAttributes().build());
     }
 }

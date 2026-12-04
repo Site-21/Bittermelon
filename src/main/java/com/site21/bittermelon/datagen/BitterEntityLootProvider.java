@@ -56,5 +56,6 @@ public class BitterEntityLootProvider extends EntityLootSubProvider {
         add(SEA_MONKEY.get(), LootTable.lootTable());
         add(SCP_718.get(), LootTable.lootTable());
         add(SCP_025_FR.get(), LootTable.lootTable());
+        add(GOLDFISH.get(), LootTable.lootTable());
     }
 }
