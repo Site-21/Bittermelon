@@ -6,12 +6,16 @@ import com.site21.bittermelon.common.systems.ai.base.NeedInstance;
 import com.site21.bittermelon.common.systems.character.Character;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.ai.control.JumpControl;
+import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,6 +39,38 @@ public class SCP025FR extends BitterMob<SCP025FR> {
         for (int i = 0; i < parts.length; i++) {
             parts[i] = new SCP025FRPart(this);
         }
+
+        jumpControl = new JumpControl(this) {
+            @Override
+            public void jump() {
+            }
+        };
+
+        moveControl = new MoveControl(this) {
+            private double lastX = getX();
+            private double lastZ = getZ();
+            private double moved;
+
+            @Override
+            public void tick() {
+                moved = Math.sqrt(Mth.square(mob.getX() - lastX) + Mth.square(mob.getZ() - lastZ));
+                lastX = mob.getX();
+                lastZ = mob.getZ();
+                super.tick();
+            }
+
+            @Override
+            protected float rotlerp(float a, float b, float max) {
+                float maxTurn = (float) Math.toDegrees(moved / getMinTurnRadius());
+                return super.rotlerp(a, b, Math.min(max, maxTurn));
+            }
+        };
+
+    }
+
+    @Override
+    public boolean onClimbable() {
+        return horizontalCollision;
     }
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
@@ -121,4 +157,20 @@ public class SCP025FR extends BitterMob<SCP025FR> {
     public int getMaxHeadYRot() {
         return 40;
     }
+
+    public double getMinTurnRadius() {
+        return 2.0;
+    }
+
+    @Override
+    protected @NotNull BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                yBodyRot = getYRot();
+                yHeadRot = Mth.rotateIfNecessary(yHeadRot, yBodyRot, getMaxHeadYRot());
+            }
+        };
+    }
+
 }

@@ -69,10 +69,11 @@ public class SCP025FRRenderer extends MobRenderer<SCP025FR, SCP025FRRenderState,
             SCP025FRRenderState.PartPose pose = state.partPoses.get(i);
             poseStack.pushPose();
 
-            poseStack.translate(pose.offset().x, pose.offset().y + 1.5, pose.offset().z);
+            poseStack.translate(pose.offset().x, pose.offset().y, pose.offset().z);
             poseStack.mulPose(Axis.YP.rotationDegrees(-pose.yRot()));
             poseStack.mulPose(Axis.XP.rotationDegrees(-pose.xRot()));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.translate(0.0, 1.5, 0.0);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0f));
 
             SCP025FRPartRenderState partState = new SCP025FRPartRenderState();
             partState.walkAnimationSpeed = state.walkAnimationSpeed;
@@ -114,6 +115,13 @@ public class SCP025FRRenderer extends MobRenderer<SCP025FR, SCP025FRRenderState,
                 partState.outlineColor,
                 null
         );
+    }
+
+    @Override
+    protected void setupRotations(SCP025FRRenderState state, PoseStack poseStack, float bodyRot, float entityScale) {
+        super.setupRotations(state, poseStack, bodyRot, entityScale);
+
+        poseStack.mulPose(Axis.XP.rotationDegrees(state.partPoses.isEmpty() ? 0.0f : -state.partPoses.getFirst().xRot()));
     }
 
 //    @Override
