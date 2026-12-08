@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.144'
+    id 'net.neoforged.moddev' version '2.0.149'
     id 'idea'
 }
 
@@ -125,28 +125,20 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
-def localJolt = file("src/main/native/jolt-jni-6.0.0.jar")
-
 dependencies {
     implementation "net.tslat:smartbrainlib-neoforge-${minecraft_version}:${sbl_version}"
+
     implementation "com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 
-    implementation("com.github.stephengold:jolt-jni-Windows64:6.0.0")
-    jarJar(implementation(files(localJolt)))
-    runtimeOnly("com.github.stephengold:jolt-jni-Windows64:6.0.0:DebugSp")
-    jarJar(compileOnly("com.github.stephengold:jolt-jni-Windows64:6.0.0:ReleaseSp")) {
-        version {
-            prefer '6.0.0'
-        }
-    }
-    implementation("com.github.stephengold:jolt-jni-Linux64:6.0.0")
-    runtimeOnly("com.github.stephengold:jolt-jni-Linux64:6.0.0:DebugSp")
+    jarJar(implementation(files("src/main/native/jolt-jni-${jolt_version}.jar")))
+    implementation("com.github.stephengold:jolt-jni-Windows64:${jolt_version}")
+    runtimeOnly("com.github.stephengold:jolt-jni-Windows64:${jolt_version}:DebugSp")
+    jarJar(compileOnly("com.github.stephengold:jolt-jni-Windows64:${jolt_version}:ReleaseSp"))
+    implementation("com.github.stephengold:jolt-jni-Linux64:${jolt_version}")
+    runtimeOnly("com.github.stephengold:jolt-jni-Linux64:${jolt_version}:DebugSp")
 
-    jarJar(implementation("io.github.electrostat-lab:snaploader:1.1.1-stable")) {
-        version {
-            prefer '1.1.1-stable'
-        }
-    }
+    jarJar(implementation("io.github.electrostat-lab:snaploader:1.1.1-stable"))
+
     runtimeOnly("com.github.oshi:oshi-core:6.9.0")
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.7.1'
@@ -164,7 +156,6 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
             neo_version            : neo_version,
-            neo_version_range      : neo_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,
