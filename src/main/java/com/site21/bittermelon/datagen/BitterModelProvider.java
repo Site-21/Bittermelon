@@ -110,6 +110,7 @@ public class BitterModelProvider extends ModelProvider {
                 MultiVariantGenerator.dispatch(BitterBlocks.SCP_330.get(), plainVariant(modLocation("block/scp_330")))
                         .with(ROTATION_HORIZONTAL_FACING)
         );
+        createSCP261(blockModels);
         blockModels.blockStateOutput.accept(
                 MultiVariantGenerator.dispatch(BURROW.get(), plainVariant(modLocation("block/burrow")))
         );
@@ -284,6 +285,20 @@ public class BitterModelProvider extends ModelProvider {
                                         return hinge == DoorHingeSide.LEFT ? topLeft : topRight;
                                     }
                                 }))
+                        .with(ROTATION_HORIZONTAL_FACING)
+        );
+    }
+
+    public void createSCP261(@NotNull BlockModelGenerators blockModels) {
+        MultiVariant bottom = plainVariant(modLocation("block/scp_261_bottom"));
+        MultiVariant top = plainVariant(modLocation("block/scp_261_top"));
+
+        blockModels.registerSimpleItemModel(BitterBlocks.SCP_261.get().asItem(), modLocation("block/scp_261_bottom"));
+
+        blockModels.blockStateOutput.accept(
+                MultiVariantGenerator.dispatch(BitterBlocks.SCP_261.get()).with(
+                                PropertyDispatch.initial(BlockStateProperties.DOUBLE_BLOCK_HALF).generate(half ->
+                                        half == DoubleBlockHalf.LOWER ? bottom : top))
                         .with(ROTATION_HORIZONTAL_FACING)
         );
     }

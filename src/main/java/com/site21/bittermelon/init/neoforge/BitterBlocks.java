@@ -30,6 +30,7 @@ import com.site21.bittermelon.common.content.blocks.lights.emergencyexitlight.Em
 import com.site21.bittermelon.common.content.blocks.poster.SmallPosterBlock;
 import com.site21.bittermelon.common.content.blocks.powergrid.distributionboard.DistributionBoardBlock;
 import com.site21.bittermelon.common.content.blocks.scp.scp151.SCP151Block;
+import com.site21.bittermelon.common.content.blocks.scp.scp261.SCP261Block;
 import com.site21.bittermelon.common.content.blocks.scp.scp330.SCP330Block;
 import com.site21.bittermelon.common.content.blocks.stickynote.StickyNoteBlock;
 import com.site21.bittermelon.common.content.blocks.wallwriting.WallWritingBlock;
@@ -383,6 +384,11 @@ public class BitterBlocks {
     public static final DeferredBlock<SCP330Block> SCP_330 = BLOCKS.registerBlock(
             "scp_330",
             SCP330Block::new
+    );
+
+    public static final DeferredBlock<SCP261Block> SCP_261 = BLOCKS.registerBlock(
+            "scp_261",
+            properties -> new SCP261Block(properties.noOcclusion())
     );
 
     public static final DeferredBlock<BurrowBlock> BURROW = BLOCKS.registerBlock(

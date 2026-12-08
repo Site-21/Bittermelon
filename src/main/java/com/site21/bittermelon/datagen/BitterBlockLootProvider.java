@@ -68,6 +68,7 @@ public class BitterBlockLootProvider extends BlockLootSubProvider {
         dropSelf(BitterBlocks.LIGHT_GRAY_WALL_TELEVISION.get());
         dropSelf(BitterBlocks.PLASTIC_FLAMINGO.get());
         dropSelf(BitterBlocks.SCP_330.get());
+        add(BitterBlocks.SCP_261.get(), createDoorTable(BitterBlocks.SCP_261.get()));
         dropSelf(BitterBlocks.CAGE.get());
         dropSelf(BitterBlocks.EYEBALL_BLISTER.get());
         dropSelf(BitterBlocks.BLACK_WOODEN_SEAT.get());

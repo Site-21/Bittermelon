@@ -151,6 +151,11 @@ public class BitterItems {
                     )
     );
 
+    public static final DeferredItem<BlockItem> SCP_261 = ITEMS.registerSimpleBlockItem(
+            BitterBlocks.SCP_261,
+            () -> new Item.Properties().stacksTo(1)
+    );
+
     public static final DeferredItem<BlockItem> CAGE = ITEMS.registerSimpleBlockItem(BitterBlocks.CAGE);
     public static final DeferredItem<BlockItem> EYEBALL_BLISTER = ITEMS.registerSimpleBlockItem(BitterBlocks.EYEBALL_BLISTER);
     public static final DeferredItem<BlockItem> BLACK_WOODEN_SEAT = ITEMS.registerSimpleBlockItem(BitterBlocks.BLACK_WOODEN_SEAT);
