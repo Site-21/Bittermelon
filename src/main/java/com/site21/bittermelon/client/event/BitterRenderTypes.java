@@ -12,7 +12,7 @@ import static com.site21.bittermelon.client.event.BitterRenderPipelines.CHOCOLAT
 
 public class BitterRenderTypes {
     private static final Function<Identifier, RenderType> CHOCOLATE = Util.memoize(texture ->
-            RenderType.create(Bittermelon.MOD_ID + ":chocolate_entity",
+            RenderType.create("bittermelon:chocolate_entity",
                     RenderSetup.builder(CHOCOLATE_PIPELINE)
                             .withTexture("Sampler0", texture)
                             .useLightmap()
@@ -21,6 +21,13 @@ public class BitterRenderTypes {
                             .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
                             .createRenderSetup()
                     )
+            );
+
+    public static final RenderType CONE =
+            RenderType.create("bittermelon:cone",
+                    RenderSetup.builder(BitterRenderPipelines.CONE_PIPELINE)
+                            .sortOnUpload()
+                            .createRenderSetup()
             );
 
     public static RenderType chocolate(Identifier texture) {

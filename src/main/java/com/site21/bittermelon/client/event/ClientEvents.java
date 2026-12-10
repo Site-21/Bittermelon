@@ -26,6 +26,7 @@ import com.site21.bittermelon.init.neoforge.BitterMobEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
@@ -122,6 +123,22 @@ public class ClientEvents {
                 model.leftArm.zRot = -z;
             }
         }
+
+        LivingEntityRenderState renderState = event.getRenderState();
+        BeamRenderer.renderBeam(
+                event.getPoseStack(),
+                event.getSubmitNodeCollector(),
+                0,
+                renderState.eyeHeight,
+                0,
+                renderState.xRot,
+                renderState.bodyRot + renderState.yRot,
+                20.0f,
+                0.008f,
+                8.8f,
+                0,
+                55
+        );
     }
 
     @SubscribeEvent

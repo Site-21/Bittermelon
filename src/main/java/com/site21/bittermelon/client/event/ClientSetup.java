@@ -199,6 +199,7 @@ public class ClientSetup {
     @SubscribeEvent
     public static void registerRenderPipelines(@NotNull RegisterRenderPipelinesEvent event) {
         event.registerPipeline(BitterRenderPipelines.CHOCOLATE_PIPELINE);
+        event.registerPipeline(BitterRenderPipelines.CONE_PIPELINE);
     }
 
     @SubscribeEvent
