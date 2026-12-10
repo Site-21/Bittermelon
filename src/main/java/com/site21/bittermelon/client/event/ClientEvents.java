@@ -26,6 +26,7 @@ import com.site21.bittermelon.init.neoforge.BitterMobEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.TriState;
@@ -43,6 +44,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.site21.bittermelon.client.event.ClientSetup.RAGDOLLED;
 
@@ -67,6 +71,13 @@ public class ClientEvents {
     public static void onExtractLevelRenderState(ExtractLevelRenderStateEvent event) {
         BlockDamageExtractor.extractBlockDamageRenderStates(event.getRenderState(), event.getLevelRenderer(),
                 event.getFrustum(), event.getLevel());
+        List<LivingEntityRenderState> livingStates = new ArrayList<>();
+        for (EntityRenderState state : event.getRenderState().entityRenderStates) {
+            if (state instanceof LivingEntityRenderState livingState) {
+                livingStates.add(livingState);
+            }
+        }
+        FlashlightRenderer.INSTANCE.updateUBO(livingStates, event.getCamera());
     }
 
     @SubscribeEvent
@@ -125,7 +136,7 @@ public class ClientEvents {
         }
 
         LivingEntityRenderState renderState = event.getRenderState();
-        BeamRenderer.renderBeam(
+        FlashlightRenderer.renderBeam(
                 event.getPoseStack(),
                 event.getSubmitNodeCollector(),
                 0,
