@@ -16,8 +16,8 @@ in vec4 baseColor;
 out vec4 fragColor;
 
 void main() {
-    vec4 flashlight = min(vertexColor + vec4(baseColor.rgb * flashlight(viewPos, texCoord0, Sampler0), 0.0), vec4(1.0));
-    vec4 color = texture(Sampler0, texCoord0) * flashlight * ColorModulator;
+    vec4 lightColor = min(vertexColor + vec4(baseColor.rgb * flashlight(viewPos, texCoord0, Sampler0), 0.0), vec4(1.0));
+    vec4 color = texture(Sampler0, texCoord0) * lightColor * ColorModulator;
 #ifdef ALPHA_CUTOUT
     if (color.a < ALPHA_CUTOUT) {
         discard;

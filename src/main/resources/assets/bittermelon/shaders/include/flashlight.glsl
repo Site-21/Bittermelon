@@ -11,7 +11,7 @@ vec3 flashlight(vec3 pos, vec2 uv, sampler2D tex) {
     float cone = smoothstep(0.90, 0.96, dot(dir, vec3(0.0, 0.0, -1.0)));
     float facing = max(dot(normal, -dir), 0.0);
 
-    const float halfBrightnessDist = 8.0;
+    const float halfBrightnessDist = 16.0;
     float relativeDist = dist / halfBrightnessDist;
     float falloff = 1.0 / (1.0 + relativeDist * relativeDist);
 

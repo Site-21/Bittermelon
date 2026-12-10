@@ -36,7 +36,7 @@ out vec4 fragColor;
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
 #ifndef EMISSIVE
-    vec3 flashlightLight = flashlight(viewPos, texCoord0, Sampler0);
+    vec3 lightColor = flashlight(viewPos, texCoord0, Sampler0);
 #endif
 #ifdef ALPHA_CUTOUT
     if (color.a < ALPHA_CUTOUT) {
@@ -63,7 +63,7 @@ void main() {
     color.rgb = mix(overlayColor.rgb, color.rgb, overlayColor.a);
 #endif
 #ifndef EMISSIVE
-    vec4 flashlight = clamp(lightMapColor + vec4(flashlightLight, 0.0), vec4(0.0), vec4(1.0));
+    vec4 flashlight = clamp(lightMapColor + vec4(lightColor, 0.0), vec4(0.0), vec4(1.0));
     color *= flashlight;
 #endif
 

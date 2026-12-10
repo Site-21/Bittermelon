@@ -89,9 +89,9 @@ vec4 sampleRGSS(sampler2D source, vec2 uv, vec2 pixelSize) {
 }
 
 void main() {
-    vec4 flashlight = min(vertexColor + vec4(baseColor.rgb * flashlight(viewPos, texCoord0, Sampler0), 0.0), vec4(1.0));
-    vec4 color = (UseRgss == 1 ? sampleRGSS(Sampler0, texCoord0, 1.0f / TextureSize) : sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize));
-    color = mix(FogColor * vec4(1, 1, 1, color.a), color, ChunkVisibility) * flashlight;
+    vec4 lightColor = min(vertexColor + vec4(baseColor.rgb * flashlight(viewPos, texCoord0, Sampler0), 0.0), vec4(1.0));
+    vec4 color = (UseRgss == 1 ? sampleRGSS(Sampler0, texCoord0, 1.0f / TextureSize) : sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize)) * lightColor;
+    color = mix(FogColor * vec4(1, 1, 1, color.a), color, ChunkVisibility);
 #ifdef ALPHA_CUTOUT
     if (color.a < ALPHA_CUTOUT) {
         discard;
