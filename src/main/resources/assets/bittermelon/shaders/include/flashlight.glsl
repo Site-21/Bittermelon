@@ -7,15 +7,13 @@ layout(std140) uniform Flashlights {
     int flashlightCount;
 };
 
-vec3 spotlight(vec3 pos, vec3 dir, float intensity) {
-    vec3 normal = normalize(pos);
-    float dist = length(pos);
-
-    float cone = smoothstep(0.90, 0.96, dot(normal, pos));
-    float facing = max(dot(normal, -dir), 0.0);
+vec3 spotlight(vec3 normal, vec3 fromLight, vec3 dir, float intensity, vec2 uv, sampler2D tex) {
+    vec3 lightDir = -normalize(fromLight);
+    float cone = smoothstep(0.90, 0.96, dot(lightDir, dir));
+    float facing = max(dot(normal, lightDir), 0.0);
 
     const float halfBrightnessDist = 16.0;
-    float relativeDist = dist / halfBrightnessDist;
+    float relativeDist = length(fromLight) / halfBrightnessDist;
     float falloff = 1.0 / (1.0 + relativeDist * relativeDist);
 
     const vec3 color = vec3(1.0, 0.95, 0.85);
@@ -23,11 +21,14 @@ vec3 spotlight(vec3 pos, vec3 dir, float intensity) {
 }
 
 vec3 flashlight(vec3 pos, vec2 uv, sampler2D tex) {
+    vec3 normal = normalize(cross(dFdx(pos), dFdy(pos)));
+    vec3 snapped = texelSnap(pos, screenDelta(uv, tex));
+
     vec3 totalLight = vec3(0.0);
     for (int i = 0; i < flashlightCount; i++) {
-        totalLight += spotlight(pos - flashlightPos[i].xyz, flashlightDir[i].xyz, flashlightPos[i].w);
+        totalLight += spotlight(normal, snapped - flashlightPos[i].xyz, flashlightDir[i].xyz, flashlightPos[i].w, uv, tex);
     }
-    return texelSnap(totalLight, screenDelta(uv, tex));
+    return totalLight;
 }
 
 //vec3 flashlight(vec3 pos, vec2 uv, sampler2D tex) {

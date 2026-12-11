@@ -108,6 +108,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.Map;
 
+import static com.site21.bittermelon.client.event.BitterRenderTypes.FLASHLIGHT_DEPTH_ID;
 import static com.site21.bittermelon.common.systems.medical.bodypart.client.BodyPartModels.registerBodyPartModel;
 import static com.site21.bittermelon.init.neoforge.BitterAttachmentTypes.HEALTH_CONTAINER;
 import static com.site21.bittermelon.init.neoforge.BitterEntities.*;
@@ -159,6 +160,7 @@ public class ClientSetup {
         InstrumentWidgets.register();
         SleepTransforms.init();
         FogRenderer.register();
+        Minecraft.getInstance().getTextureManager().register(FLASHLIGHT_DEPTH_ID, new MainDepthTexture());
     }
 
     @SubscribeEvent

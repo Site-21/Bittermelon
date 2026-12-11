@@ -11,6 +11,8 @@ import java.util.function.Function;
 import static com.site21.bittermelon.client.event.BitterRenderPipelines.CHOCOLATE_PIPELINE;
 
 public class BitterRenderTypes {
+    public static final Identifier FLASHLIGHT_DEPTH_ID = Bittermelon.identifier("flashlight_depth");
+
     private static final Function<Identifier, RenderType> CHOCOLATE = Util.memoize(texture ->
             RenderType.create("bittermelon:chocolate_entity",
                     RenderSetup.builder(CHOCOLATE_PIPELINE)
@@ -26,6 +28,7 @@ public class BitterRenderTypes {
     public static final RenderType CONE =
             RenderType.create("bittermelon:cone",
                     RenderSetup.builder(BitterRenderPipelines.CONE_PIPELINE)
+                            .withTexture("DepthSampler", FLASHLIGHT_DEPTH_ID)
                             .sortOnUpload()
                             .createRenderSetup()
             );

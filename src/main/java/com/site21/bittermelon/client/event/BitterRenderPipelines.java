@@ -27,5 +27,6 @@ public class BitterRenderPipelines {
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
             .withCull(false)
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withSampler("DepthSampler")
             .build();
 }
