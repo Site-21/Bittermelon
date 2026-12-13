@@ -36,6 +36,7 @@ public class BitterLanguageProvider extends LanguageProvider {
         addCustomItem(SCP_815,"A novelty Snake nut can");
         addCustomItem(SCP_815_SNAKE_HAND, "Spring-loaded clothed toy");
         addCustomItem(SCP_5695, "Chocolate Goldfish");
+        addCustomItem(BUCKET_OF_MAGGOTS, "Bucket of Maggots");
         customItemTranslations.add(CHALK.get());
         customItemTranslations.add(HIGHLIGHTER.get());
         BitterItems.ITEMS.getEntries().forEach(this::addItemTranslation);

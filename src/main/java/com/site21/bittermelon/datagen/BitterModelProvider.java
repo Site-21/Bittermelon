@@ -128,6 +128,7 @@ public class BitterModelProvider extends ModelProvider {
         itemModels.generateFlatItem(SUBSTANCE_FLUID_BUCKET.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(SIMPLE_FLUID_BUCKET.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(SEA_MONKEY_BUCKET.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(BUCKET_OF_MAGGOTS.get(), ModelTemplates.FLAT_ITEM);
 
         // Medical Items
         itemModels.generateFlatItem(SYRINGE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);

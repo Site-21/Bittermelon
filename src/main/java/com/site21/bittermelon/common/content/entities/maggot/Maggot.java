@@ -7,10 +7,13 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
@@ -26,8 +29,9 @@ public class Maggot extends Entity {
     public float roll = 0.0f;
     public float oRoll = 0.0f;
     public float size = 0.1f + random.nextFloat() * 0.05f;
+    public final int animationOffset = random.nextInt(0, 30);
+    private final float rollSpeed = (0.2f + random.nextFloat() * 0.1f) * (random.nextBoolean() ? 1.0f : -1.0f);
     private int hopCooldown = random.nextInt(10, 40);
-    public int animationOffset = random.nextInt(0, 30);
     private int health = 2;
 
     public Maggot(EntityType<?> type, Level level) {
@@ -42,7 +46,7 @@ public class Maggot extends Entity {
             roll = 0;
             oRoll = 0;
         } else if (position().y - blockPosition().getY() > 0.1f) {
-            roll = (roll + 0.1f) % Mth.TWO_PI;
+            roll = (roll + rollSpeed) % Mth.TWO_PI;
         }
 
         if (!level().isClientSide() && --hopCooldown <= 0) {
@@ -54,7 +58,9 @@ public class Maggot extends Entity {
                         Mth.nextFloat(random, -0.1f, 0.1f)
                 );
                 needsSync = true;
-                playSound(SoundEvents.COD_FLOP, 0.05f, random.nextFloat());
+                if (random.nextFloat() < 0.3f) {
+                    playSound(SoundEvents.COD_FLOP, 0.05f, random.nextFloat());
+                }
             }
         }
 
@@ -120,6 +126,12 @@ public class Maggot extends Entity {
         if (entity.getEyeHeight() > 1.0f) {
             hurtServer(level, entity.damageSources().generic(), 2);
         }
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        return super.interact(player, hand, location);
+        // TODO: Pick up maggot
     }
 
     @Override

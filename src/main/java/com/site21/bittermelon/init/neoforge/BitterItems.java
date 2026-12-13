@@ -578,6 +578,12 @@ public class BitterItems {
                     .component(VOLUME, 50)
             ));
 
+    public static final DeferredItem<MaggotBucketItem> BUCKET_OF_MAGGOTS = ITEMS.register("bucket_of_maggots", registryName ->
+            new MaggotBucketItem(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, registryName))
+                    .stacksTo(1)
+            ));
+
     public static final DeferredItem<SCP1079Item> SCP_1079 = ITEMS.registerItem("scp_1079",
             properties -> new SCP1079Item(
                     properties.stacksTo(1)
@@ -627,5 +633,4 @@ public class BitterItems {
                                     new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 10000000, AttributeModifier.Operation.ADD_VALUE),
                                     EquipmentSlotGroup.MAINHAND)
                             .build())));
-
 }
