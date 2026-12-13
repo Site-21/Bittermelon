@@ -20,6 +20,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
+import org.jspecify.annotations.Nullable;
 
 public class Maggot extends Entity {
     private static final float FLOAT_HEIGHT = 0.1f;
@@ -123,7 +124,7 @@ public class Maggot extends Entity {
     public void push(Entity entity) {
         if (!(level() instanceof ServerLevel level)) return;
 
-        if (entity.getEyeHeight() > 1.0f) {
+        if (entity.getEyeHeight() > 0.1f && entity.getEyeY() - getY() >= entity.getEyeHeight()) {
             hurtServer(level, entity.damageSources().generic(), 2);
         }
     }
@@ -137,6 +138,11 @@ public class Maggot extends Entity {
     @Override
     protected double getDefaultGravity() {
         return 0.04;
+    }
+
+    @Override
+    public boolean canBeCollidedWith(@Nullable Entity other) {
+        return false;
     }
 
     @Override
