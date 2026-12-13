@@ -95,7 +95,7 @@ public class TelevisionRenderer implements BlockEntityRenderer<TelevisionBlockEn
     }
 
     private void addVertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, float u, float v, Vector3f normal) {
-        consumer.addVertex(pose.pose(), x, y, z)
+        consumer.addVertex(pose, x, y, z)
                 .setColor(255, 255, 255, 255)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)

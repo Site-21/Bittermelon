@@ -71,13 +71,13 @@ public class ClientEvents {
     public static void onExtractLevelRenderState(ExtractLevelRenderStateEvent event) {
         BlockDamageExtractor.extractBlockDamageRenderStates(event.getRenderState(), event.getLevelRenderer(),
                 event.getFrustum(), event.getLevel());
-        List<LivingEntityRenderState> livingStates = new ArrayList<>();
-        for (EntityRenderState state : event.getRenderState().entityRenderStates) {
-            if (state instanceof LivingEntityRenderState livingState) {
-                livingStates.add(livingState);
-            }
-        }
-        FlashlightRenderer.INSTANCE.updateUBO(livingStates, event.getCamera());
+//        List<LivingEntityRenderState> livingStates = new ArrayList<>();
+//        for (EntityRenderState state : event.getRenderState().entityRenderStates) {
+//            if (state instanceof LivingEntityRenderState livingState) {
+//                livingStates.add(livingState);
+//            }
+//        }
+        FlashlightRenderer.INSTANCE.updateUBO(List.of(), event.getCamera());
     }
 
     @SubscribeEvent
@@ -135,21 +135,21 @@ public class ClientEvents {
             }
         }
 
-        LivingEntityRenderState renderState = event.getRenderState();
-        FlashlightRenderer.renderBeam(
-                event.getPoseStack(),
-                event.getSubmitNodeCollector(),
-                0,
-                renderState.eyeHeight,
-                0,
-                renderState.xRot,
-                renderState.bodyRot + renderState.yRot,
-                20.0f,
-                0.008f,
-                8.8f,
-                0,
-                55
-        );
+//        LivingEntityRenderState renderState = event.getRenderState();
+//        FlashlightRenderer.renderBeam(
+//                event.getPoseStack(),
+//                event.getSubmitNodeCollector(),
+//                0,
+//                renderState.eyeHeight,
+//                0,
+//                renderState.xRot,
+//                renderState.bodyRot + renderState.yRot,
+//                20.0f,
+//                0.008f,
+//                8.8f,
+//                0,
+//                55
+//        );
     }
 
     @SubscribeEvent

@@ -101,7 +101,6 @@ public class ChocolateMob extends Entity {
             }
         }
 
-
         needsSync = needsSync | updateFluidInteraction();
         if (!level().isClientSide()) {
             double value = getDeltaMovement().subtract(oldMovement).lengthSqr();

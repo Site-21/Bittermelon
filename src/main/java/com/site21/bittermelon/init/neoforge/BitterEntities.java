@@ -7,6 +7,7 @@ import com.site21.bittermelon.common.content.entities.chicken.Chicken;
 import com.site21.bittermelon.common.content.entities.chocolate.ChocolateMob;
 import com.site21.bittermelon.common.content.entities.fluidprojectile.FluidProjectile;
 import com.site21.bittermelon.common.content.entities.goldfish.Goldfish;
+import com.site21.bittermelon.common.content.entities.maggot.Maggot;
 import com.site21.bittermelon.common.content.entities.mimicplayer.Mimic;
 import com.site21.bittermelon.common.content.entities.scp025fr.SCP025FR;
 import com.site21.bittermelon.common.content.entities.scp131.SCP131;
@@ -144,6 +145,12 @@ public class BitterEntities {
                     .eyeHeight(0.26f)
                     .clientTrackingRange(4)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, Bittermelon.identifier("goldfish"))));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Maggot>> MAGGOT = ENTITY_TYPES.register("maggot",
+            () -> EntityType.Builder.of(Maggot::new, MobCategory.MISC)
+                    .sized(0.2f, 0.1f)
+                    .noLootTable()
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Bittermelon.identifier("maggot"))));
 
     public static void register(IEventBus eventBus) {
         ENTITY_TYPES.register(eventBus);
