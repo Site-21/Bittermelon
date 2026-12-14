@@ -29,6 +29,8 @@ public class Maggot extends Entity {
     private static final float FLOAT_SPEED = 0.99f;
     private static final int LIFETIME = 6000;
     public static final int DEATH_DURATION = 5;
+    public static final int EXPIRE_DURATION = 60;
+    private static final byte EXPIRE_EVENT = 60;
     private static final EntityDataAccessor<Integer> DATA_HEALTH = SynchedEntityData.defineId(Maggot.class, EntityDataSerializers.INT);
 
     private int lifespan = Maggot.LIFETIME;
@@ -39,6 +41,7 @@ public class Maggot extends Entity {
     private final float rollSpeed = (0.2f + random.nextFloat() * 0.1f) * (random.nextBoolean() ? 1.0f : -1.0f);
     private int hopCooldown = random.nextInt(10, 40);
     public int deathTime;
+    public int expireTime = -1;
 
     public Maggot(EntityType<?> type, Level level) {
         super(type, level);
@@ -55,7 +58,7 @@ public class Maggot extends Entity {
             roll = (roll + rollSpeed) % Mth.TWO_PI;
         }
 
-        if (!level().isClientSide() && --hopCooldown <= 0) {
+        if (!level().isClientSide() && --hopCooldown <= 0 && !isDeadOrDying()) {
             hopCooldown = random.nextInt(10, 40);
             if (onGround()) {
                 setDeltaMovement(
@@ -103,6 +106,10 @@ public class Maggot extends Entity {
             }
         }
 
+        if (expireTime >= 0) {
+            expireTime++;
+        }
+
         needsSync = needsSync | updateFluidInteraction();
         if (!level().isClientSide()) {
             double value = getDeltaMovement().subtract(oldMovement).lengthSqr();
@@ -110,7 +117,11 @@ public class Maggot extends Entity {
                 needsSync = true;
             }
 
-            if (lifespan-- <= 0) {
+            if (lifespan-- == 0) {
+                level().broadcastEntityEvent(this, EXPIRE_EVENT);
+            }
+
+            if (lifespan <= -EXPIRE_DURATION) {
                 discard();
             }
         }
@@ -138,6 +149,14 @@ public class Maggot extends Entity {
             );
             kill(level);
         }
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == EXPIRE_EVENT) {
+            expireTime = 0;
+        }
+        super.handleEntityEvent(id);
     }
 
     public void setFluidMovement(double multiplier) {
@@ -217,9 +236,13 @@ public class Maggot extends Entity {
         return entityData.get(DATA_HEALTH);
     }
 
+    public boolean isDeadOrDying() {
+        return getHealth() <= 0 || lifespan <= 0;
+    }
+
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
-        lifespan = input.getIntOr("Lifespan", Maggot.LIFETIME);
+        lifespan = Math.max(0, input.getIntOr("Lifespan", Maggot.LIFETIME));
         setHealth(input.getIntOr("Health", 5));
     }
 
