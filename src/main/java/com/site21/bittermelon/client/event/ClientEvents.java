@@ -2,6 +2,7 @@ package com.site21.bittermelon.client.event;
 
 import com.github.stephengold.joltjni.Quat;
 import com.site21.bittermelon.Bittermelon;
+import com.site21.bittermelon.client.render.FlashlightRenderer;
 import com.site21.bittermelon.client.render.FogRenderer;
 import com.site21.bittermelon.client.render.ShaderManager;
 import com.site21.bittermelon.client.render.TypingIndicatorRenderer;
@@ -26,8 +27,6 @@ import com.site21.bittermelon.init.neoforge.BitterMobEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
@@ -45,7 +44,6 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static com.site21.bittermelon.client.event.ClientSetup.RAGDOLLED;
@@ -60,6 +58,10 @@ public class ClientEvents {
         PersonnelRegistry.clearClientData();
         IntercomManager.clearClientData();
         PrivilegeManager.clearClientData();
+    }
+
+    @SubscribeEvent
+    public static void onAddSectionGeometry(AddSectionGeometryEvent event) {
     }
 
     @SubscribeEvent

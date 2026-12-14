@@ -5,6 +5,7 @@ import com.site21.bittermelon.Bittermelon;
 import com.site21.bittermelon.common.content.items.scps.scp377.FortuneInstance;
 import com.site21.bittermelon.common.systems.atmosphere.data.AtmosChunkGrid;
 import com.site21.bittermelon.common.systems.blockdamage.BlockDamageData;
+import com.site21.bittermelon.common.systems.cable.CableChunk;
 import com.site21.bittermelon.common.systems.electronics.wiring.WireNetwork;
 import com.site21.bittermelon.common.systems.medical.bodypart.HealthContainer;
 import com.site21.bittermelon.common.systems.medical.legacy.medicalstats.MedicalStats;
@@ -127,6 +128,13 @@ public class BitterAttachmentTypes {
 
     public static final Supplier<AttachmentType<HealthContainer>> HEALTH_CONTAINER = ATTACHMENT_TYPES.register(
             "health_container", () -> AttachmentType.builder(() -> new HealthContainer(BodyParts.EMPTY.get().toInstance()))
+                    .build()
+    );
+
+    public static final Supplier<AttachmentType<CableChunk>> CABLES = ATTACHMENT_TYPES.register(
+            "cables", () -> AttachmentType.builder(CableChunk::new)
+                    .serialize(CableChunk.CODEC.fieldOf("cables"))
+                    .sync(CableChunk.SYNC_HANDLER)
                     .build()
     );
 }
