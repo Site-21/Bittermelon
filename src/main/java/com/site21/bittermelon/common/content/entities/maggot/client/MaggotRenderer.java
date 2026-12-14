@@ -47,13 +47,6 @@ public class MaggotRenderer extends EntityRenderer<Maggot, MaggotRenderState> {
         super.submit(state, poseStack, collector, camera);
 
         poseStack.pushPose();
-        if (state.deathTime > 0) {
-            poseStack.scale(
-                    Mth.lerp((float) state.deathTime / Maggot.DEATH_DURATION, 1.0f, 0.5f),
-                    Mth.lerp((float) state.deathTime / Maggot.DEATH_DURATION, 1.0f, 0.0f),
-                    Mth.lerp((float) state.deathTime / Maggot.DEATH_DURATION, 0.0f, 2.5f)
-            );
-        }
         poseStack.translate(0, 0.08f, 0);
 
         Quaternionf orientation = new Quaternionf().set(camera.orientation);
@@ -61,22 +54,26 @@ public class MaggotRenderer extends EntityRenderer<Maggot, MaggotRenderState> {
             orientation.rotateZ(state.roll);
         }
 
+        float t = state.deathTime > 0 ? (float) state.deathTime / Maggot.DEATH_DURATION : 0.0f;
+        float stretchX = Mth.lerp(t, 1.0f, 2.0f);
+        float stretchY = Mth.lerp(t, 1.0f, 0.1f);
+
         int frame = state.deathTime > 0 ? 1 : (int) (state.ageInTicks + state.animationOffset) / FRAME_TIME % FRAMES.length;
         collector.submitCustomGeometry(
                 poseStack, RenderTypes.entityCutout(FRAMES[frame]), (pose, buffer) ->
-                        renderRotatedQuad(buffer, pose, orientation, state.lightCoords, state.size)
+                        renderRotatedQuad(buffer, pose, orientation, state.lightCoords, state.size, stretchX, stretchY)
         );
 
         poseStack.popPose();
     }
 
     private void renderRotatedQuad(VertexConsumer buffer, PoseStack.Pose pose, Quaternionf orientation,
-                                   int packedLight, float quadSize) {
+                                   int packedLight, float quadSize, float stretchX, float stretchY) {
         Vector3f normal = pose.transformNormal(0, 0, -1, new Vector3f());
-        renderVertex(buffer, pose, orientation, 1.0f, -1.0f, quadSize, 1, 1, packedLight, normal);
-        renderVertex(buffer, pose, orientation, 1.0f, 1.0f, quadSize, 1, 0, packedLight, normal);
-        renderVertex(buffer, pose, orientation, -1.0f, 1.0f, quadSize, 0, 0, packedLight, normal);
-        renderVertex(buffer, pose, orientation, -1.0f, -1.0f, quadSize, 0, 1, packedLight, normal);
+        renderVertex(buffer, pose, orientation, 1.0f, -1.0f, stretchX, stretchY, quadSize, 1, 1, packedLight, normal);
+        renderVertex(buffer, pose, orientation, 1.0f, 1.0f, stretchX, stretchY, quadSize, 1, 0, packedLight, normal);
+        renderVertex(buffer, pose, orientation, -1.0f, 1.0f, stretchX, stretchY, quadSize, 0, 0, packedLight, normal);
+        renderVertex(buffer, pose, orientation, -1.0f, -1.0f, stretchX, stretchY, quadSize, 0, 1, packedLight, normal);
     }
 
     private void renderVertex(
@@ -85,13 +82,15 @@ public class MaggotRenderer extends EntityRenderer<Maggot, MaggotRenderState> {
             Quaternionf orientation,
             float xOffset,
             float yOffset,
+            float stretchX,
+            float stretchY,
             float quadSize,
             float u,
             float v,
             int packedLight,
             Vector3f normal
     ) {
-        Vector3f scratch = new Vector3f(xOffset, yOffset, 0.0f).rotate(orientation).mul(quadSize);
+        Vector3f scratch = new Vector3f(xOffset * stretchX, yOffset * stretchY, 0.0f).rotate(orientation).mul(quadSize);
         buffer.addVertex(pose, scratch.x(), scratch.y(), scratch.z())
                 .setUv(u, v)
                 .setColor(255, 255, 255, 255)
