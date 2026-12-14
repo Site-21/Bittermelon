@@ -3,6 +3,8 @@ package com.site21.bittermelon.common.content.entities.maggot;
 import com.site21.bittermelon.init.neoforge.BitterSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -26,6 +28,9 @@ public class Maggot extends Entity {
     private static final float FLOAT_HEIGHT = 0.1f;
     private static final float FLOAT_SPEED = 0.99f;
     private static final int LIFETIME = 6000;
+    public static final int DEATH_DURATION = 5;
+    private static final EntityDataAccessor<Integer> DATA_HEALTH = SynchedEntityData.defineId(Maggot.class, EntityDataSerializers.INT);
+
     private int lifespan = Maggot.LIFETIME;
     public float roll = 0.0f;
     public float oRoll = 0.0f;
@@ -33,7 +38,7 @@ public class Maggot extends Entity {
     public final int animationOffset = random.nextInt(0, 30);
     private final float rollSpeed = (0.2f + random.nextFloat() * 0.1f) * (random.nextBoolean() ? 1.0f : -1.0f);
     private int hopCooldown = random.nextInt(10, 40);
-    private int health = 2;
+    public int deathTime;
 
     public Maggot(EntityType<?> type, Level level) {
         super(type, level);
@@ -109,6 +114,30 @@ public class Maggot extends Entity {
                 discard();
             }
         }
+
+        if (getHealth() <= 0) {
+            tickDeath();
+        }
+    }
+
+    protected void tickDeath() {
+        deathTime++;
+        if (deathTime >= DEATH_DURATION && level() instanceof ServerLevel level && !isRemoved()) {
+            playSound(BitterSounds.SPLATTER.value(), 0.1f, 2.0f);
+            // TODO: Splatter particle
+            level.sendParticles(
+                    ParticleTypes.ITEM_SLIME,
+                    getX(),
+                    getY() + 0.05,
+                    getZ(),
+                    1,
+                    0.15,
+                    0.05,
+                    0.15,
+                    0.05
+            );
+            kill(level);
+        }
     }
 
     public void setFluidMovement(double multiplier) {
@@ -157,29 +186,9 @@ public class Maggot extends Entity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
-
+        entityData.define(DATA_HEALTH, 2);
     }
 
-    @Override
-    public void onRemoval(RemovalReason reason) {
-        super.onRemoval(reason);
-        if (reason == RemovalReason.KILLED && level() instanceof ServerLevel level) {
-            playSound(BitterSounds.SPLATTER.value(), 0.1f, 2.0f);
-
-            // TODO: Splatter particle
-            level.sendParticles(
-                    ParticleTypes.ITEM_SLIME,
-                    getX(),
-                    getY() + 0.05,
-                    getZ(),
-                    1,
-                    0.15,
-                    0.05,
-                    0.15,
-                    0.05
-            );
-        }
-    }
 
     @Override
     public boolean hurtClient(DamageSource source) {
@@ -189,11 +198,8 @@ public class Maggot extends Entity {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         markHurt();
-        health = Mth.ceil(health - damage * (source.isDirect() ? 2 : 1));
+        setHealth(Mth.ceil(getHealth() - damage * (source.isDirect() ? 2 : 1)));
         gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
-        if (health <= 0) {
-            kill(level);
-        }
 
         return true;
     }
@@ -203,15 +209,23 @@ public class Maggot extends Entity {
         return MovementEmission.NONE;
     }
 
+    public void setHealth(int health) {
+        entityData.set(DATA_HEALTH, health);
+    }
+
+    public int getHealth() {
+        return entityData.get(DATA_HEALTH);
+    }
+
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         lifespan = input.getIntOr("Lifespan", Maggot.LIFETIME);
-        health = input.getIntOr("Health", 5);
+        setHealth(input.getIntOr("Health", 5));
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         output.putInt("Lifespan", lifespan);
-        output.putInt("Health", health);
+        output.putInt("Health", getHealth());
     }
 }

@@ -39,6 +39,7 @@ public class MaggotRenderer extends EntityRenderer<Maggot, MaggotRenderState> {
         state.roll = Mth.lerp(partialTicks, entity.oRoll, entity.roll);
         state.size = entity.size;
         state.animationOffset = entity.animationOffset;
+        state.deathTime = entity.deathTime;
     }
 
     @Override
@@ -46,6 +47,13 @@ public class MaggotRenderer extends EntityRenderer<Maggot, MaggotRenderState> {
         super.submit(state, poseStack, collector, camera);
 
         poseStack.pushPose();
+        if (state.deathTime > 0) {
+            poseStack.scale(
+                    Mth.lerp((float) state.deathTime / Maggot.DEATH_DURATION, 1.0f, 0.5f),
+                    Mth.lerp((float) state.deathTime / Maggot.DEATH_DURATION, 1.0f, 0.0f),
+                    Mth.lerp((float) state.deathTime / Maggot.DEATH_DURATION, 0.0f, 2.5f)
+            );
+        }
         poseStack.translate(0, 0.08f, 0);
 
         Quaternionf orientation = new Quaternionf().set(camera.orientation);
@@ -53,7 +61,7 @@ public class MaggotRenderer extends EntityRenderer<Maggot, MaggotRenderState> {
             orientation.rotateZ(state.roll);
         }
 
-        int frame = (int) (state.ageInTicks + state.animationOffset) / FRAME_TIME % FRAMES.length;
+        int frame = state.deathTime > 0 ? 1 : (int) (state.ageInTicks + state.animationOffset) / FRAME_TIME % FRAMES.length;
         collector.submitCustomGeometry(
                 poseStack, RenderTypes.entityCutout(FRAMES[frame]), (pose, buffer) ->
                         renderRotatedQuad(buffer, pose, orientation, state.lightCoords, state.size)
