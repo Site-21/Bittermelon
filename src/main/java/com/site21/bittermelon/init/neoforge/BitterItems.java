@@ -584,6 +584,13 @@ public class BitterItems {
                     .stacksTo(1)
             ));
 
+    public static final DeferredItem<Item> GOLDFISH_BUCKET = ITEMS.register("goldfish_bucket", registryName ->
+            new MobBucketItem(BitterEntities.GOLDFISH.get(), Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH, new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, registryName))
+                    .stacksTo(1)
+                    .component(VOLUME, 50)
+            ));
+
     public static final DeferredItem<SCP1079Item> SCP_1079 = ITEMS.registerItem("scp_1079",
             properties -> new SCP1079Item(
                     properties.stacksTo(1)

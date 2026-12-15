@@ -1,5 +1,6 @@
 package com.site21.bittermelon.common.content.entities.goldfish;
 
+import com.site21.bittermelon.init.neoforge.BitterItems;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -35,7 +36,6 @@ public class Goldfish extends AbstractSchoolingFish {
 
     @Override
     public ItemStack getBucketItemStack() {
-        // TODO: Implement bucket item for goldfish
-        return null;
+        return BitterItems.GOLDFISH_BUCKET.toStack();
     }
 }
