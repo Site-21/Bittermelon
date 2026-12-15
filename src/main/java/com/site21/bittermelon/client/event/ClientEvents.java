@@ -63,7 +63,7 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void onAddSectionGeometry(AddSectionGeometryEvent event) {
-        CableGeometry.Snapshot snapshot = CableGeometry.testSnapshot(event.getSectionOrigin());
+        CableGeometry.Snapshot snapshot = CableGeometry.createSnapshot(event.getLevel(), event.getSectionOrigin());
         if (snapshot == null) return;
         event.addRenderer(context -> CableGeometry.render(snapshot, context));
     }
@@ -209,6 +209,7 @@ public class ClientEvents {
 
         if (!event.isUseItem() || !player.getItemInHand(event.getHand()).is(BitterItems.WIRE.get())) return;
         event.setCanceled(true);
+        CableInput.placeCable();
     }
 
     @SubscribeEvent

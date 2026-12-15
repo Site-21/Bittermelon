@@ -25,6 +25,7 @@ import com.site21.bittermelon.common.content.items.wirecutters.networking.CutWir
 import com.site21.bittermelon.common.content.items.wirecutters.networking.OpenWireCutterScreen;
 import com.site21.bittermelon.common.content.items.writablepaper.networking.OpenPaperEditScreen;
 import com.site21.bittermelon.common.content.mobeffects.electrocuted.networking.CutOffChat;
+import com.site21.bittermelon.common.systems.cable.networking.SetCable;
 import com.site21.bittermelon.common.systems.carry.ThrowCarriedEntity;
 import com.site21.bittermelon.common.systems.character.networking.*;
 import com.site21.bittermelon.common.systems.economy.bank.networking.OpenATMScreen;
@@ -529,6 +530,12 @@ public class PayloadRegistration {
                 RagdollPlayer.TYPE,
                 RagdollPlayer.STREAM_CODEC,
                 RagdollPlayer::handle
+        );
+
+        registrar.playToServer(
+                SetCable.TYPE,
+                SetCable.STREAM_CODEC,
+                SetCable::handle
         );
     }
 }

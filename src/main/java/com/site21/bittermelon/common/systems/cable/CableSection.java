@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
-import org.jetbrains.annotations.Nullable;
 
 public class CableSection {
     private final Int2IntOpenHashMap cables = new Int2IntOpenHashMap();
@@ -19,24 +18,25 @@ public class CableSection {
         return section;
     }
 
-    public void set(int sx, int sy, int sz, int layer, Direction face, @Nullable Direction edge, int shape, DyeColor color, int type) {
-        int track = edge != null ? 4 + 4 * face.ordinal() + edge.ordinal() : face.ordinal();
-        int key = key(sx, sy, sz, layer, track);
+    public void set(int sx, int sy, int sz, int layer, Direction face, int edge, int shape, DyeColor color, int type) {
+        int lane = edge >= 0 ? 6 + 4 * face.ordinal() + edge : face.ordinal();
+        int key = key(sx, sy, sz, layer, lane);
         int content = content(shape, color.getId(), type);
         cables.put(key, content);
     }
 
-    public int key(int sx, int sy, int sz, int layer, int track) {
+    public int key(int sx, int sy, int sz, int layer, int lane) {
         // sx, sy, sz are 0-15
         // layer is 0 or 1
-        // Track is 0-5 for middle tracks and 4 + 4 * (face ordinal) + (edge ordinal) for edge tracks
-        // For example, UP face (ordinal 1) and NORTH edge (ordinal 2) would be 4 + 4 * 1 + 2 = 10
-        return ((sx & 0xF) << 14) | ((sy & 0xF) << 10) | ((sz & 0xF) << 6) | ((layer & 0x1) << 5) | (track & 0x1F);
+        // lane is 0-5 for middle lanes and 6 + 4 * (face ordinal) + edge for edge lanes
+        // edge is 0-3 in the face's grid: 0 top, 1 right, 2 bottom, 3 left
+        // For example, UP face (ordinal 1) and bottom edge (2) would be 6 + 4 * 1 + 2 = 12
+        return ((sx & 0xF) << 14) | ((sy & 0xF) << 10) | ((sz & 0xF) << 6) | ((layer & 0x1) << 5) | (lane & 0x1F);
     }
 
     public int content(int shape, int color, int type) {
         // shape is [-x, +x, -y, +y]
-        // The y's only matter for middle track, i.e. 1011 is a T-shape, 1111 is a cross, and 0000 is a dot
+        // The y's only matter for the middle lane, i.e. 1011 is a T-shape, 1111 is a cross, and 0000 is a dot
         // For edges the shape can be 0000, 0100, 1000, or 1100
 
         // color is 0-15 for dye colors
@@ -52,14 +52,26 @@ public class CableSection {
         return new BlockPos(sectionX + sx, sectionY + sy, sectionZ + sz);
     }
 
-    public static boolean[] extractShape(int content) {
-        int shape = content & 0xF;
-        return new boolean[] {
-            (shape & 0x1) != 0,
-            (shape & 0x2) != 0,
-            (shape & 0x4) != 0,
-            (shape & 0x8) != 0
-        };
+    public static int extractShape(int content) {
+        return content & 0xF;
+    }
+
+    public static int extractType(int content) {
+        return (content >>> 9) & 0x3;
+    }
+
+    public static int extractRawSectionPos(int key) {
+        return key >>> 6;
+    }
+
+    public static int extractRawFace(int key) {
+        int lane = key & 0x1F;
+        return lane < 6 ? lane : (lane - 6) / 4;
+    }
+
+    public static int extractEdge(int key) {
+        int lane = key & 0x1F;
+        return lane < 6 ? -1 : (lane - 6) % 4;
     }
 
     public Int2IntOpenHashMap getCables() {
