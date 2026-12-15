@@ -101,6 +101,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
@@ -153,6 +154,8 @@ public class ClientSetup {
     public static final ContextKey<Boolean> RAGDOLLED = new ContextKey<>(
             Bittermelon.identifier("ragdolled")
     );
+
+    public static final StandaloneModelKey<CableModels> CABLE_KEY = new StandaloneModelKey<>(() -> "bittermelon:cables");
 
     @SubscribeEvent
     public static void fmlSetup(FMLClientSetupEvent event) {
@@ -443,6 +446,11 @@ public class ClientSetup {
     @SubscribeEvent
     public static void registerBlockTintSources(RegisterColorHandlersEvent.BlockTintSources event) {
         event.register(List.of(new SolidSubstanceTintSource()), BitterBlocks.FROZEN_SUBSTANCE.get());
+    }
+
+    @SubscribeEvent
+    public static void registerStandalone(ModelEvent.RegisterStandalone event) {
+        event.register(CABLE_KEY, new UnbakedCableModels());
     }
 
     @SubscribeEvent

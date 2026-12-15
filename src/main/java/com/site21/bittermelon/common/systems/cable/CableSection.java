@@ -52,6 +52,16 @@ public class CableSection {
         return new BlockPos(sectionX + sx, sectionY + sy, sectionZ + sz);
     }
 
+    public static boolean[] extractShape(int content) {
+        int shape = content & 0xF;
+        return new boolean[] {
+            (shape & 0x1) != 0,
+            (shape & 0x2) != 0,
+            (shape & 0x4) != 0,
+            (shape & 0x8) != 0
+        };
+    }
+
     public Int2IntOpenHashMap getCables() {
         return cables;
     }

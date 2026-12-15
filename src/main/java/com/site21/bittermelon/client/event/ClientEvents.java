@@ -23,6 +23,7 @@ import com.site21.bittermelon.common.systems.rage.client.ClientRageHandler;
 import com.site21.bittermelon.common.systems.stumble.client.RiseKeyHandler;
 import com.site21.bittermelon.common.systems.telecomms.intercom.IntercomManager;
 import com.site21.bittermelon.init.neoforge.BitterAttachmentTypes;
+import com.site21.bittermelon.init.neoforge.BitterItems;
 import com.site21.bittermelon.init.neoforge.BitterMobEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -62,6 +63,9 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void onAddSectionGeometry(AddSectionGeometryEvent event) {
+        CableGeometry.Snapshot snapshot = CableGeometry.testSnapshot(event.getSectionOrigin());
+        if (snapshot == null) return;
+        event.addRenderer(context -> CableGeometry.render(snapshot, context));
     }
 
     @SubscribeEvent
@@ -196,6 +200,15 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onClientTickPre(ClientTickEvent.Pre event) {
         ShaderManager.updatePostEffects();
+    }
+
+    @SubscribeEvent
+    public static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) return;
+
+        if (!event.isUseItem() || !player.getItemInHand(event.getHand()).is(BitterItems.WIRE.get())) return;
+        event.setCanceled(true);
     }
 
     @SubscribeEvent

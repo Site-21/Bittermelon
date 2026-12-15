@@ -38,7 +38,7 @@ public class CableChunk {
         for (SectionEntry entry : entries) {
             data.sections.put(entry.y(), CableSection.unpack(entry.blocks()));
         }
-        return new CableChunk();
+        return data;
     }
 
     private java.util.List<SectionEntry> toEntries() {
