@@ -41,6 +41,8 @@ import com.site21.bittermelon.common.content.items.repairtool.RepairToolUseAnima
 import com.site21.bittermelon.common.content.items.taser.TaserProjectileRenderer;
 import com.site21.bittermelon.common.content.items.wire.client.WireFeatureRenderer;
 import com.site21.bittermelon.common.content.items.wire.client.WireState;
+import com.site21.bittermelon.common.systems.cable.client.CableModels;
+import com.site21.bittermelon.common.systems.cable.client.UnbakedCableModels;
 import com.site21.bittermelon.common.systems.carry.CarryHandler;
 import com.site21.bittermelon.common.systems.character.networking.UpdateCharacter;
 import com.site21.bittermelon.common.systems.component.heavy.HeavyDecorator;

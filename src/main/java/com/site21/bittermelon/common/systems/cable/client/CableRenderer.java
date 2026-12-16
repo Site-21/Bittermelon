@@ -1,7 +1,8 @@
-package com.site21.bittermelon.client.event;
+package com.site21.bittermelon.common.systems.cable.client;
 
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.site21.bittermelon.client.event.ClientSetup;
 import com.site21.bittermelon.common.systems.cable.CableChunk;
 import com.site21.bittermelon.common.systems.cable.CableSection;
 import com.site21.bittermelon.common.systems.cable.CableType;
@@ -15,6 +16,7 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -25,7 +27,7 @@ import java.util.List;
 
 import static com.site21.bittermelon.init.neoforge.BitterAttachmentTypes.CABLES;
 
-public class CableGeometry {
+public class CableRenderer {
     private static final int[] SHAPE_SLOTS = createShapeSlots();
     private static final int[][] EDGE_SLOTS = createEdgeSlots();
 
@@ -132,13 +134,17 @@ public class CableGeometry {
     public static void render(Snapshot snapshot, AddSectionGeometryEvent.SectionRenderingContext context) {
         BlockAndTintGetter region = context.getRegion();
         VertexConsumer buffer = context.getOrCreateChunkBuffer(ChunkSectionLayer.SOLID);
+        QuadInstance instance = new QuadInstance();
+
         for (RenderCable cable : snapshot.cables) {
             BlockPos pos = cable.pos();
             int light = LevelRenderer.getLightCoords(region, pos);
-            QuadInstance instance = new QuadInstance();
             instance.setLightCoords(light);
+
             for (QuadCollection part : cable.parts()) {
                 for (BakedQuad quad : part.getAll()) {
+                    float shade = region.cardinalLighting().byFace(quad.direction());
+                    instance.setColor(ARGB.colorFromFloat(1, shade, shade, shade));
                     buffer.putBlockBakedQuad(pos.getX() & 0xF, pos.getY() & 0xF, pos.getZ() & 0xF, quad, instance);
                 }
             }

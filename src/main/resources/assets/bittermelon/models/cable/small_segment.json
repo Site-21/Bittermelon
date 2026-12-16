@@ -10,8 +10,8 @@
 			"to": [9, 0.25, 10.5],
 			"rotation": {"angle": 0, "axis": "z", "origin": [8, 0.25, 12.5]},
 			"faces": {
-				"up": {"uv": [6, 9, 8, 14], "texture": "#texture"},
-				"down": {"uv": [6, 2, 8, 7], "texture": "#texture"}
+				"up": {"uv": [7, 5.5, 9, 10.5], "texture": "#texture"},
+				"down": {"uv": [7, 5.5, 9, 10.5], "texture": "#texture"}
 			}
 		}
 	]

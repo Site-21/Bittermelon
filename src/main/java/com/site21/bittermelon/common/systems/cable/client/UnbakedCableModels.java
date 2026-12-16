@@ -1,21 +1,26 @@
-package com.site21.bittermelon.client.event;
+package com.site21.bittermelon.common.systems.cable.client;
 
 import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Quadrant;
 import com.mojang.math.Transformation;
 import com.site21.bittermelon.Bittermelon;
 import com.site21.bittermelon.common.systems.cable.CableType;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.model.ComposedModelState;
 import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 public class UnbakedCableModels implements UnbakedStandaloneModel<CableModels> {
     OctahedralGroup[] FACES = {
@@ -55,7 +60,56 @@ public class UnbakedCableModels implements UnbakedStandaloneModel<CableModels> {
 
     private static QuadCollection bakePart(ResolvedModel model, ModelBaker baker, OctahedralGroup rotation, Transformation transformation) {
         ModelState transformed = new ComposedModelState(BlockModelRotation.get(rotation).withUvLock(), transformation);
-        return model.bakeTopGeometry(model.getTopTextureSlots(), baker, transformed);
+        QuadCollection baked = model.bakeTopGeometry(model.getTopTextureSlots(), baker, transformed);
+        QuadCollection.Builder builder = new QuadCollection.Builder();
+        for (BakedQuad quad : baked.getAll()) {
+            builder.addUnculledFace(worldAlignUVs(quad));
+        }
+        return builder.build();
+    }
+
+    private static BakedQuad worldAlignUVs(BakedQuad quad) {
+        long[] uvs = new long[4];
+        TextureAtlasSprite sprite = quad.materialInfo().sprite();
+        for (int i = 0; i < 4; i++) {
+            Vector3fc pos = quad.position(i);
+            float x = Mth.clamp(pos.x(), 0, 1);
+            float y = Mth.clamp(pos.y(), 0, 1);
+            float z = Mth.clamp(pos.z(), 0, 1);
+            float u;
+            float v;
+            switch (quad.direction()) {
+                case DOWN -> {
+                    u = x;
+                    v = 1 -z;
+                }
+                case UP -> {
+                    u = x;
+                    v = z;
+                }
+                case NORTH -> {
+                    u = 1 - x;
+                    v = 1 - y;
+                }
+                case SOUTH -> {
+                    u = x;
+                    v = 1 - y;
+                }
+                case WEST -> {
+                    u = z;
+                    v = 1 - y;
+                }
+                default -> {
+                    u = 1 - z;
+                    v = 1 - y;
+                }
+            }
+
+            uvs[i] = UVPair.pack(sprite.getU(u), sprite.getV(v));
+        }
+
+        return new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(),
+                uvs[0], uvs[1], uvs[2], uvs[3], quad.direction(), quad.materialInfo(), quad.bakedNormals(), quad.bakedColors());
     }
 
     @Override

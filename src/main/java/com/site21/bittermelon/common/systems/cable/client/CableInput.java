@@ -1,4 +1,4 @@
-package com.site21.bittermelon.client.event;
+package com.site21.bittermelon.common.systems.cable.client;
 
 import com.site21.bittermelon.common.systems.cable.networking.SetCable;
 import net.minecraft.client.Minecraft;

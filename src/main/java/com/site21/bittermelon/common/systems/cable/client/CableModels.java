@@ -1,4 +1,4 @@
-package com.site21.bittermelon.client.event;
+package com.site21.bittermelon.common.systems.cable.client;
 
 import com.site21.bittermelon.common.systems.cable.CableType;
 import net.minecraft.client.resources.model.geometry.QuadCollection;

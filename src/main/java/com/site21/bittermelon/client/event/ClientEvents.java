@@ -10,6 +10,8 @@ import com.site21.bittermelon.common.content.blocks.electronics.intercom.client.
 import com.site21.bittermelon.common.content.items.wire.client.WireFeatureRenderer;
 import com.site21.bittermelon.common.content.items.wire.client.WireOverlayExtractor;
 import com.site21.bittermelon.common.systems.blockdamage.client.BlockDamageExtractor;
+import com.site21.bittermelon.common.systems.cable.client.CableInput;
+import com.site21.bittermelon.common.systems.cable.client.CableRenderer;
 import com.site21.bittermelon.common.systems.carry.CarryHandler;
 import com.site21.bittermelon.common.systems.carry.CarryRenderer;
 import com.site21.bittermelon.common.systems.carry.ThrowCarriedEntity;
@@ -63,9 +65,9 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void onAddSectionGeometry(AddSectionGeometryEvent event) {
-        CableGeometry.Snapshot snapshot = CableGeometry.createSnapshot(event.getLevel(), event.getSectionOrigin());
+        CableRenderer.Snapshot snapshot = CableRenderer.createSnapshot(event.getLevel(), event.getSectionOrigin());
         if (snapshot == null) return;
-        event.addRenderer(context -> CableGeometry.render(snapshot, context));
+        event.addRenderer(context -> CableRenderer.render(snapshot, context));
     }
 
     @SubscribeEvent

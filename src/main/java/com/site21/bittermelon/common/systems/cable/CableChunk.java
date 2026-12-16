@@ -2,12 +2,11 @@ package com.site21.bittermelon.common.systems.cable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.site21.bittermelon.client.event.CableGeometry;
+import com.site21.bittermelon.common.systems.cable.client.CableRenderer;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.attachment.AttachmentSyncHandler;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
@@ -15,7 +14,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.stream.IntStream;
 
 public class CableChunk {
@@ -101,7 +99,7 @@ public class CableChunk {
                     changed.add(sectionY);
                 }
                 if (holder instanceof LevelChunk chunk && chunk.getLevel().isClientSide()) {
-                    CableGeometry.onSectionsSynced(chunk.getPos(), changed);
+                    CableRenderer.onSectionsSynced(chunk.getPos(), changed);
                 }
                 return data;
             }
