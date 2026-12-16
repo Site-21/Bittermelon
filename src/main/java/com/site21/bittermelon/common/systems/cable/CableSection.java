@@ -19,10 +19,21 @@ public class CableSection {
     }
 
     public void set(int sx, int sy, int sz, int layer, Direction face, int edge, int shape, DyeColor color, int type) {
-        int lane = edge >= 0 ? 6 + 4 * face.ordinal() + edge : face.ordinal();
-        int key = key(sx, sy, sz, layer, lane);
+        int key = key(sx, sy, sz, layer, lane(face, edge));
         int content = content(shape, color.getId(), type);
         cables.put(key, content);
+    }
+
+    public void modify(int sx, int sy, int sz, int layer, Direction face, int edge, int shape, DyeColor color, int type) {
+        // TODO: Validate type and color
+        int key = key(sx, sy, sz, layer, lane(face, edge));
+        int existing = cables.getOrDefault(key, 0);
+        int content = content(shape | extractShape(existing), color.getId(), type);
+        cables.put(key, content);
+    }
+
+    private int lane(Direction face, int edge) {
+        return edge >= 0 ? 6 + 4 * face.ordinal() + edge : face.ordinal();
     }
 
     public int key(int sx, int sy, int sz, int layer, int lane) {

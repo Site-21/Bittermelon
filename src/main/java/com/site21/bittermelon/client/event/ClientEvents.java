@@ -86,11 +86,13 @@ public class ClientEvents {
 //            }
 //        }
         FlashlightRenderer.INSTANCE.updateUBO(List.of(), event.getCamera());
+        event.getRenderState().setRenderData(ClientSetup.CABLE_PLACEMENT, CableInput.getPlacementState());
     }
 
     @SubscribeEvent
     public static void submitCustomGeometry(SubmitCustomGeometryEvent event) {
         CarryRenderer.renderCarriedEntity(event.getLevelRenderState().cameraRenderState, event.getPoseStack(), event.getSubmitNodeCollector());
+        CableInput.renderCablePlacement(event.getLevelRenderState(), event.getSubmitNodeCollector(), event.getPoseStack());
     }
 
     @SubscribeEvent

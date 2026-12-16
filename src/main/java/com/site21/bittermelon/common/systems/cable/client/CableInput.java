@@ -1,36 +1,84 @@
 package com.site21.bittermelon.common.systems.cable.client;
 
-import com.site21.bittermelon.common.systems.cable.networking.SetCable;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.math.OctahedralGroup;
+import com.mojang.math.Quadrant;
+import com.site21.bittermelon.client.event.ClientSetup;
+import com.site21.bittermelon.common.systems.cable.CableType;
+import com.site21.bittermelon.common.systems.cable.networking.ModifyCable;
+import com.site21.bittermelon.init.neoforge.BitterItems;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.joml.Vector3f;
 
 public class CableInput {
+    public static final OctahedralGroup[] FACE_ROTATIONS = {
+            OctahedralGroup.IDENTITY,
+            OctahedralGroup.BLOCK_ROT_X_180,
+            OctahedralGroup.BLOCK_ROT_X_270,
+            OctahedralGroup.BLOCK_ROT_X_90,
+            Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R90),
+            Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R270)
+    };
+
+    public record Placement(BlockPos pos, Direction face, int edge, int shape) {
+    }
+
     public static void placeCable() {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (!(mc.hitResult instanceof BlockHitResult hit) || player == null) return;
+        if (!(mc.hitResult instanceof BlockHitResult hit) || player == null || mc.hitResult.getType() != HitResult.Type.BLOCK) return;
+        Placement placement = detectPlacement(hit);
+        ClientPacketDistributor.sendToServer(new ModifyCable(placement.pos(), placement.face(), placement.edge(), placement.shape()));
+    }
+
+    public static Placement detectPlacement(BlockHitResult hit) {
         Direction direction = hit.getDirection();
         BlockPos pos = hit.getBlockPos().relative(direction);
-        Vec3 lookVec = player.getLookAngle();
-        Direction placeDirection = player.getNearestViewDirection();
-        Vec3 clickPos = hit.getLocation();
         Direction edgeDir = Direction.DOWN;
-        double xDiff = clickPos.x() - pos.getX();
-        if (xDiff < 0.25) {
-            edgeDir = Direction.WEST;
-        } else if (xDiff > 0.75) {
-            edgeDir = Direction.EAST;
-        } else {
-            double zDiff = clickPos.z() - pos.getZ();
-            if (zDiff < 0.25) {
+
+        boolean right = false;
+
+        Direction face = direction.getOpposite();
+        Vec3 rel = hit.getLocation().subtract(pos.getCenter());
+        Vector3f local = FACE_ROTATIONS[face.ordinal()].inverse().transformation()
+                .transform(new Vector3f((float) rel.x, (float) rel.y, (float) rel.z));
+        double xDiff = local.x() + 0.5;
+        double zDiff = local.z() + 0.5;
+
+        float margin = 0.25f;
+
+        double west = xDiff;
+        double east = 1 - xDiff;
+        double north = zDiff;
+        double south = 1 - zDiff;
+        double nearest = Math.min(Math.min(west, east), Math.min(north, south));
+        double along = nearest == west || nearest == east ? zDiff : xDiff;
+        if (nearest < margin && Math.abs(along - 0.5) > 0.1) {
+            if (nearest == west) {
+                edgeDir = Direction.WEST;
+                right = zDiff < 0.5;
+            } else if (nearest == east) {
+                edgeDir = Direction.EAST;
+                right = zDiff > 0.5;
+            } else if (nearest == north) {
                 edgeDir = Direction.NORTH;
-            } else if (zDiff > 0.75) {
+                right = xDiff > 0.5;
+            } else {
                 edgeDir = Direction.SOUTH;
+                right = xDiff < 0.5;
             }
         }
 
@@ -41,7 +89,62 @@ public class CableInput {
             case WEST -> 3;
             default -> -1;
         };
-        int shape = edge >= 0 ? 0xC : placeDirection.getAxis() == Direction.Axis.X ? 0xC : 0x3;
-        ClientPacketDistributor.sendToServer(new SetCable(pos, direction.getOpposite(), edge, shape));
+        int segment = right ? 0b0100 : 0b1000;
+        int shape;
+
+        if (edge >= 0) {
+            shape = segment;
+        } else {
+            if (nearest == west) {
+                shape = 0b1000;
+            } else if (nearest == east) {
+                shape = 0b0100;
+            } else if (nearest == north) {
+                shape = 0b0010;
+            } else {
+                shape = 0b0001;
+            }
+        }
+
+        return new Placement(pos, face, edge, shape);
+    }
+
+    public static CablePlacementRenderState getPlacementState() {
+        CablePlacementRenderState state = new CablePlacementRenderState();
+
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+        if (player == null) return null;
+        if (!player.getMainHandItem().is(BitterItems.WIRE.get())) return null;
+        if (!(mc.hitResult instanceof BlockHitResult hit) || mc.hitResult.getType() != HitResult.Type.BLOCK) return null;
+        Placement placement = detectPlacement(hit);
+
+        state.slot = placement.shape();
+        state.pos = placement.pos();
+        CableModels models = Minecraft.getInstance().getModelManager().getStandaloneModel(ClientSetup.CABLE_KEY);
+        if (models == null) return null;
+        state.parts = CableRenderer.getParts(models, CableType.SMALL, placement.face(), CableRenderer.getGrid(placement.edge(), placement.shape()));
+        return state;
+    }
+
+    public static void renderCablePlacement(LevelRenderState levelState, SubmitNodeCollector collector, PoseStack poseStack) {
+        CablePlacementRenderState state = levelState.getRenderData(ClientSetup.CABLE_PLACEMENT);
+        if (state == null || state.parts == null) return;
+        BlockPos pos = state.pos;
+        Vec3 cameraPos = levelState.cameraRenderState.pos;
+
+        poseStack.pushPose();
+        poseStack.scale(0.999f, 0.999f, 0.999f);
+        poseStack.translate(pos.getX() - cameraPos.x, pos.getY() - cameraPos.y, pos.getZ() - cameraPos.z);
+        collector.submitCustomGeometry(poseStack, RenderTypes.translucentMovingBlock(), (pose, buffer) -> {
+            QuadInstance instance = new QuadInstance();
+            instance.setColor(0x55FFFFFF);
+            for (QuadCollection part : state.parts) {
+                for (BakedQuad quad : part.getAll()) {
+                    buffer.putBakedQuad(pose, quad, instance);
+                }
+            }
+        });
+        poseStack.popPose();
     }
 }

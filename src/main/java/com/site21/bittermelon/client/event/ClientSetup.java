@@ -42,6 +42,7 @@ import com.site21.bittermelon.common.content.items.taser.TaserProjectileRenderer
 import com.site21.bittermelon.common.content.items.wire.client.WireFeatureRenderer;
 import com.site21.bittermelon.common.content.items.wire.client.WireState;
 import com.site21.bittermelon.common.systems.cable.client.CableModels;
+import com.site21.bittermelon.common.systems.cable.client.CablePlacementRenderState;
 import com.site21.bittermelon.common.systems.cable.client.UnbakedCableModels;
 import com.site21.bittermelon.common.systems.carry.CarryHandler;
 import com.site21.bittermelon.common.systems.character.networking.UpdateCharacter;
@@ -155,6 +156,10 @@ public class ClientSetup {
 
     public static final ContextKey<Boolean> RAGDOLLED = new ContextKey<>(
             Bittermelon.identifier("ragdolled")
+    );
+
+    public static final ContextKey<CablePlacementRenderState> CABLE_PLACEMENT = new ContextKey<>(
+            Bittermelon.identifier("cable_placement")
     );
 
     public static final StandaloneModelKey<CableModels> CABLE_KEY = new StandaloneModelKey<>(() -> "bittermelon:cables");

@@ -102,14 +102,14 @@ public class CableRenderer {
             int key = entry.getIntKey();
             int content = entry.getIntValue();
             BlockPos pos = CableSection.extractPos(key, origin.getX(), origin.getY(), origin.getZ());
-//            if (level.getBlockState(pos).isSolidRender()) continue;
+            if (level.getBlockState(pos).isSolidRender()) continue;
 
             int sectionPos = CableSection.extractRawSectionPos(key);
             int face = CableSection.extractRawFace(key);
             int edge = CableSection.extractEdge(key);
             int shape = CableSection.extractShape(content);
             int type = CableSection.extractType(content);
-            int grid = edge < 0 ? SHAPE_SLOTS[shape] : EDGE_SLOTS[edge][shape];
+            int grid = getGrid(edge, shape);
             grids.mergeInt(sectionPos << 5 | face << 2 | type, grid, (a, b) -> a | b);
         }
 
@@ -119,16 +119,23 @@ public class CableRenderer {
             Direction face = Direction.values()[(groupKey >> 2) & 0x7];
             CableType type = CableType.values()[groupKey & 0x3];
 
-            List<QuadCollection> parts = new ArrayList<>();
-            int grid = entry.getIntValue();
-            while (grid != 0) {
-                parts.add(models.get(type, face, Integer.numberOfTrailingZeros(grid)));
-                grid &= grid - 1;
-            }
-            snapshot.cables.add(new RenderCable(pos, parts));
+            snapshot.cables.add(new RenderCable(pos, getParts(models, type, face, entry.getIntValue())));
         }
 
         return snapshot;
+    }
+
+    public static int getGrid(int edge, int shape) {
+        return edge < 0 ? SHAPE_SLOTS[shape] : EDGE_SLOTS[edge][shape];
+    }
+
+    public static List<QuadCollection> getParts(CableModels models, CableType type, Direction face, int grid) {
+        List<QuadCollection> parts = new ArrayList<>();
+        while (grid != 0) {
+            parts.add(models.get(type, face, Integer.numberOfTrailingZeros(grid)));
+            grid &= grid - 1;
+        }
+        return parts;
     }
 
     public static void render(Snapshot snapshot, AddSectionGeometryEvent.SectionRenderingContext context) {
