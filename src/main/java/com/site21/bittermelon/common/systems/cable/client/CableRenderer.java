@@ -38,40 +38,6 @@ public class CableRenderer {
         BlockPos origin;
     }
 
-    public static Snapshot testSnapshot(BlockPos origin) {
-        if (origin.getX() != 0 || origin.getY() != 64 || origin.getZ() != 0) return null;
-
-        CableModels models = Minecraft.getInstance().getModelManager().getStandaloneModel(ClientSetup.CABLE_KEY);
-        if (models == null) return null;
-
-        Snapshot snapshot = new Snapshot();
-        snapshot.origin = origin;
-        snapshot.cables = new ArrayList<>();
-
-        CableType type = CableType.SMALL;
-
-        List<QuadCollection> parts = new ArrayList<>();
-        parts.add(models.get(type, Direction.DOWN, 12));
-        parts.add(models.get(type, Direction.DOWN, 2));
-        parts.add(models.get(type, Direction.DOWN, 7));
-        parts.add(models.get(type, Direction.DOWN, 13));
-        parts.add(models.get(type, Direction.DOWN, 14));
-        parts.add(models.get(type, Direction.DOWN, 17));
-        parts.add(models.get(type, Direction.DOWN, 22));
-        parts.add(models.get(type, Direction.DOWN, 21));
-        parts.add(models.get(type, Direction.DOWN, 20));
-        parts.add(models.get(type, Direction.WEST, 4));
-        parts.add(models.get(type, Direction.WEST, 9));
-        parts.add(models.get(type, Direction.WEST, 14));
-        parts.add(models.get(type, Direction.WEST, 13));
-        parts.add(models.get(type, Direction.WEST, 12));
-        parts.add(models.get(type, Direction.WEST, 17));
-        parts.add(models.get(type, Direction.WEST, 22));
-
-        snapshot.cables.add(new RenderCable(new BlockPos(4, 64, 8), parts));
-        return snapshot;
-    }
-
     public static void onSectionsSynced(ChunkPos pos, IntSet sectionYs) {
         LevelRenderer renderer = Minecraft.getInstance().levelRenderer;
         for (int sectionY : sectionYs) {
