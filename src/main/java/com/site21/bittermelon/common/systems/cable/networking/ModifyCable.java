@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record ModifyCable(BlockPos pos, Direction face, int edge, int shape) implements CustomPacketPayload {
+public record ModifyCable(BlockPos pos, Direction face, int edge, int shape, int cableType) implements CustomPacketPayload {
     public static final Type<ModifyCable> TYPE = new Type<>(Bittermelon.identifier("set_cable"));
 
     @Override
@@ -29,6 +29,7 @@ public record ModifyCable(BlockPos pos, Direction face, int edge, int shape) imp
             Direction.STREAM_CODEC, ModifyCable::face,
             ByteBufCodecs.VAR_INT, ModifyCable::edge,
             ByteBufCodecs.VAR_INT, ModifyCable::shape,
+            ByteBufCodecs.VAR_INT, ModifyCable::cableType,
             ModifyCable::new
     );
 
@@ -42,7 +43,8 @@ public record ModifyCable(BlockPos pos, Direction face, int edge, int shape) imp
         int sx = pos.getX() & 0xF;
         int sy = pos.getY() & 0xF;
         int sz = pos.getZ() & 0xF;
-        section.modify(sx, sy, sz, 0, face, edge, shape, DyeColor.ORANGE, 0);
+        if (!section.isFree(sx, sy, sz, 0, face, edge, DyeColor.ORANGE, cableType)) return;
+        section.modify(sx, sy, sz, 0, face, edge, shape, DyeColor.ORANGE, cableType);
         cableChunk.markDirty(sectionY);
         chunk.markUnsaved();
         chunk.syncData(BitterAttachmentTypes.CABLES.get());

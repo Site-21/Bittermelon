@@ -25,11 +25,19 @@ public class CableSection {
     }
 
     public void modify(int sx, int sy, int sz, int layer, Direction face, int edge, int shape, DyeColor color, int type) {
-        // TODO: Validate type and color
         int key = key(sx, sy, sz, layer, lane(face, edge));
         int existing = cables.getOrDefault(key, 0);
         int content = content(shape | extractShape(existing), color.getId(), type);
         cables.put(key, content);
+    }
+
+    public boolean isFree(int sx, int sy, int sz, int layer, Direction face, int edge, DyeColor color, int type) {
+        int key = key(sx, sy, sz, layer, lane(face, edge));
+        if (!cables.containsKey(key)) return true;
+        int existing = cables.get(key);
+        int existingColor = extractColor(existing);
+        int existingType = extractType(existing);
+        return existingColor == color.getId() && existingType == type;
     }
 
     private int lane(Direction face, int edge) {
@@ -69,6 +77,10 @@ public class CableSection {
 
     public static int extractType(int content) {
         return (content >>> 9) & 0x3;
+    }
+
+    public static int extractColor(int content) {
+        return (content >>> 4) & 0xF;
     }
 
     public static int extractRawSectionPos(int key) {

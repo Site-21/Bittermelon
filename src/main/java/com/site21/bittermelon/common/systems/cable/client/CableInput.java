@@ -41,7 +41,8 @@ public class CableInput {
         Player player = mc.player;
         if (!(mc.hitResult instanceof BlockHitResult hit) || player == null || mc.hitResult.getType() != HitResult.Type.BLOCK) return;
         Placement placement = detectPlacement(hit);
-        ClientPacketDistributor.sendToServer(new ModifyCable(placement.pos(), placement.face(), placement.edge(), placement.shape()));
+        CableType type = CableType.CONDUIT;
+        ClientPacketDistributor.sendToServer(new ModifyCable(placement.pos(), placement.face(), placement.edge(), placement.shape(), type.ordinal()));
     }
 
     public static Placement detectPlacement(BlockHitResult hit) {
@@ -119,11 +120,14 @@ public class CableInput {
         if (!(mc.hitResult instanceof BlockHitResult hit) || mc.hitResult.getType() != HitResult.Type.BLOCK) return null;
         Placement placement = detectPlacement(hit);
 
+        CableType type = CableType.CONDUIT;
+
         state.slot = placement.shape();
         state.pos = placement.pos();
+        state.type = type;
         CableModels models = Minecraft.getInstance().getModelManager().getStandaloneModel(ClientSetup.CABLE_KEY);
         if (models == null) return null;
-        state.parts = CableRenderer.getParts(models, CableType.SMALL, placement.face(), CableRenderer.getGrid(placement.edge(), placement.shape()));
+        state.parts = CableRenderer.getParts(models, type, placement.face(), CableRenderer.getGrid(placement.edge(), placement.shape()));
         return state;
     }
 
