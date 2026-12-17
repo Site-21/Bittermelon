@@ -37,7 +37,6 @@ public record ModifyCable(BlockPos pos, Direction face, int edge, int shape, Cab
     );
 
     public void handle(IPayloadContext ctx) {
-        // TODO: Check for preexisting cable
         Level level = ctx.player().level();
         LevelChunk chunk = level.getChunkAt(pos);
         CableChunk cableChunk = chunk.getData(BitterAttachmentTypes.CABLES.get());

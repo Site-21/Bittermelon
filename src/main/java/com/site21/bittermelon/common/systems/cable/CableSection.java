@@ -12,7 +12,7 @@ public class CableSection {
     public static CableSection unpack(int[] packed) {
         CableSection section = new CableSection();
         for (int value : packed) {
-            int key = value >>> 14;
+            int key = value >>> 12;
             int content = value & 0xFFF;
             section.cables.put(key, content);
         }
@@ -32,6 +32,21 @@ public class CableSection {
         cables.put(key, content);
     }
 
+    public boolean remove(int sx, int sy, int sz, int layer, Direction face, int edge, int shape) {
+        int key = key(sx, sy, sz, layer, lane(face, edge));
+        if (!cables.containsKey(key)) return false;
+        int existing = cables.get(key);
+        int newShape = (~shape) & extractShape(existing);
+        if (newShape == 0) {
+            cables.remove(key);
+        } else {
+            int content = content(newShape, extractStyle(existing), extractType(existing));
+            cables.put(key, content);
+        }
+
+        return true;
+    }
+
     public boolean isFree(int sx, int sy, int sz, int layer, Direction face, int edge, int shape, CableStyle style, CableType type) {
         int key = key(sx, sy, sz, layer, lane(face, edge));
         if (!cables.containsKey(key)) return true;
@@ -40,6 +55,14 @@ public class CableSection {
         int existingType = extractType(existing);
         int existingShape = extractShape(existing);
         return existingStyle == style.ordinal() && existingType == type.ordinal() && (~existingShape & shape) != 0;
+    }
+
+    public boolean hasCable(int sx, int sy, int sz, int layer, Direction face, int edge, int shape) {
+        int key = key(sx, sy, sz, layer, lane(face, edge));
+        if (!cables.containsKey(key)) return false;
+        int existing = cables.get(key);
+        int existingShape = extractShape(existing);
+        return (existingShape & shape) != 0;
     }
 
     private int lane(Direction face, int edge) {
@@ -61,9 +84,9 @@ public class CableSection {
         // For edges the shape can be 0000, 0100, 1000, or 1100
 
         // color is 0-15 for dye colors
-        // type is 0-3 for wire types (small, conduit, medium, large)
+        // type is 0-4 for wire types (small, conduit, medium, large, pipe)
 
-        return ((type & 0x3) << 9) | ((color & 0xF) << 4) | (shape & 0xF);
+        return ((type & 0x7) << 8) | ((color & 0xF) << 4) | (shape & 0xF);
     }
 
     public static BlockPos extractPos(int key, int sectionX, int sectionY, int sectionZ) {
@@ -78,7 +101,7 @@ public class CableSection {
     }
 
     public static int extractType(int content) {
-        return (content >>> 9) & 0x3;
+        return (content >>> 8) & 0x7;
     }
 
     public static int extractStyle(int content) {
@@ -111,7 +134,7 @@ public class CableSection {
         int[] packed = new int[cables.size()];
         int i = 0;
         for (var entry : cables.int2IntEntrySet()) {
-            packed[i++] = (entry.getIntKey() << 14) | (entry.getIntValue() & 0xFFF);
+            packed[i++] = (entry.getIntKey() << 12) | (entry.getIntValue() & 0xFFF);
         }
         return packed;
     }

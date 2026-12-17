@@ -26,6 +26,7 @@ import com.site21.bittermelon.common.content.items.wirecutters.networking.OpenWi
 import com.site21.bittermelon.common.content.items.writablepaper.networking.OpenPaperEditScreen;
 import com.site21.bittermelon.common.content.mobeffects.electrocuted.networking.CutOffChat;
 import com.site21.bittermelon.common.systems.cable.networking.ModifyCable;
+import com.site21.bittermelon.common.systems.cable.networking.RemoveCable;
 import com.site21.bittermelon.common.systems.carry.ThrowCarriedEntity;
 import com.site21.bittermelon.common.systems.character.networking.*;
 import com.site21.bittermelon.common.systems.economy.bank.networking.OpenATMScreen;
@@ -536,6 +537,12 @@ public class PayloadRegistration {
                 ModifyCable.TYPE,
                 ModifyCable.STREAM_CODEC,
                 ModifyCable::handle
+        );
+
+        registrar.playToServer(
+                RemoveCable.TYPE,
+                RemoveCable.STREAM_CODEC,
+                RemoveCable::handle
         );
     }
 }

@@ -67,6 +67,7 @@ public class ClientEvents {
         PersonnelRegistry.clearClientData();
         IntercomManager.clearClientData();
         PrivilegeManager.clearClientData();
+        CableXrayRenderer.CACHED_SECTIONS.clear();
     }
 
     @SubscribeEvent
@@ -229,12 +230,7 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
-        Player player = Minecraft.getInstance().player;
-        if (player == null) return;
-
-        if (!event.isUseItem() || !player.getItemInHand(event.getHand()).is(BitterItems.WIRE.get())) return;
-        event.setCanceled(true);
-        CableInput.placeCable();
+        CableInput.handleInput(event);
     }
 
     @SubscribeEvent

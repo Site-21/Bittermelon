@@ -18,6 +18,7 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.AABB;
@@ -36,7 +37,9 @@ public class CableXrayRenderer {
                                                Frustum frustum, Level level) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || !player.getMainHandItem().is(BitterItems.WIRE.get())) return;
+        if (player == null) return;
+        ItemStack held = player.getMainHandItem();
+        if (!held.is(BitterItems.WIRE.get()) && !held.is(BitterItems.WIRE_CUTTERS.get())) return;
 
         CableModels models = Minecraft.getInstance().getModelManager().getStandaloneModel(ClientSetup.CABLE_KEY);
         if (models == null) return;

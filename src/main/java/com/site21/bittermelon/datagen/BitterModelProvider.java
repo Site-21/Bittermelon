@@ -133,6 +133,7 @@ public class BitterModelProvider extends ModelProvider {
         generateCable(blockModels, CableType.SMALL, CableStyle.BLUE, Identifier.withDefaultNamespace("block/lapis_block"));
         generateCable(blockModels, CableType.SMALL, CableStyle.GREEN, Identifier.withDefaultNamespace("block/green_terracotta"));
         generateCable(blockModels, CableType.SMALL, CableStyle.YELLOW, Identifier.withDefaultNamespace("block/yellow_terracotta"));
+        generateCable(blockModels, CableType.SMALL, CableStyle.ORANGE, Identifier.withDefaultNamespace("block/stripped_acacia_log"));
 
         generateCable(blockModels, CableType.CONDUIT, CableStyle.COPPER, Identifier.withDefaultNamespace("block/copper_block"));
         generateCable(blockModels, CableType.CONDUIT, CableStyle.IRON, Identifier.withDefaultNamespace("block/iron_block"));
@@ -143,6 +144,18 @@ public class BitterModelProvider extends ModelProvider {
         generateCable(blockModels, CableType.CONDUIT, CableStyle.BLUE, Identifier.withDefaultNamespace("block/lapis_block"));
         generateCable(blockModels, CableType.CONDUIT, CableStyle.GREEN, Identifier.withDefaultNamespace("block/green_terracotta"));
         generateCable(blockModels, CableType.CONDUIT, CableStyle.YELLOW, Identifier.withDefaultNamespace("block/yellow_terracotta"));
+        generateCable(blockModels, CableType.CONDUIT, CableStyle.ORANGE, Identifier.withDefaultNamespace("block/stripped_acacia_log"));
+
+        generateCable(blockModels, CableType.PIPE, CableStyle.COPPER, Identifier.withDefaultNamespace("block/copper_block"));
+        generateCable(blockModels, CableType.PIPE, CableStyle.IRON, Identifier.withDefaultNamespace("block/iron_block"));
+        generateCable(blockModels, CableType.PIPE, CableStyle.GOLD, Identifier.withDefaultNamespace("block/gold_block"));
+        generateCable(blockModels, CableType.PIPE, CableStyle.BLACK, Identifier.withDefaultNamespace("block/polished_blackstone"));
+        generateCable(blockModels, CableType.PIPE, CableStyle.GRAY, Identifier.withDefaultNamespace("block/polished_deepslate"));
+        generateCable(blockModels, CableType.PIPE, CableStyle.RED, Identifier.withDefaultNamespace("block/stripped_mangrove_log"));
+        generateCable(blockModels, CableType.PIPE, CableStyle.BLUE, Identifier.withDefaultNamespace("block/lapis_block"));
+        generateCable(blockModels, CableType.PIPE, CableStyle.GREEN, Identifier.withDefaultNamespace("block/green_terracotta"));
+        generateCable(blockModels, CableType.PIPE, CableStyle.YELLOW, Identifier.withDefaultNamespace("block/yellow_terracotta"));
+        generateCable(blockModels, CableType.PIPE, CableStyle.ORANGE, Identifier.withDefaultNamespace("block/stripped_acacia_log"));
 
         // SubstanceFluid Containers
         itemModels.generateFlatItem(BEER_BOTTLE.get(), ModelTemplates.FLAT_ITEM);

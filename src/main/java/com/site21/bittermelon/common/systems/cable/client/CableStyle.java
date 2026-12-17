@@ -16,7 +16,8 @@ public enum CableStyle {
     RED,
     BLUE,
     GREEN,
-    YELLOW;
+    YELLOW,
+    ORANGE;
 
     public static final IntFunction<CableStyle> BY_ID = ByIdMap.continuous(CableStyle::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
     public static final StreamCodec<ByteBuf, CableStyle> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, CableStyle::ordinal);

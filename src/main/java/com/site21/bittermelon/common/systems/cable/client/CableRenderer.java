@@ -106,15 +106,15 @@ public class CableRenderer {
             int style = CableSection.extractStyle(content);
 
             int grid = getGrid(edge, shape);
-            grids.mergeInt(sectionPos << 9 | face << 6 | style << 2 | type, grid, (a, b) -> a | b);
+            grids.mergeInt(sectionPos << 10 | face << 7 | style << 3 | type, grid, (a, b) -> a | b);
         }
 
         for (var entry : grids.int2IntEntrySet()) {
             int groupKey = entry.getIntKey();
-            BlockPos pos = CableSection.extractPos(groupKey >>> 9 << 6, origin.getX(), origin.getY(), origin.getZ());
-            Direction face = Direction.values()[(groupKey >> 6) & 0x7];
-            CableStyle style = CableStyle.values()[(groupKey >> 2) & 0xF];
-            CableType type = CableType.values()[groupKey & 0x3];
+            BlockPos pos = CableSection.extractPos(groupKey >>> 10 << 6, origin.getX(), origin.getY(), origin.getZ());
+            Direction face = Direction.values()[(groupKey >> 7) & 0x7];
+            CableStyle style = CableStyle.values()[(groupKey >> 3) & 0xF];
+            CableType type = CableType.values()[groupKey & 0x7];
             out.add(new RenderCable(pos, buildCulledParts(models, type, style, face, entry.getIntValue())));
         }
     }

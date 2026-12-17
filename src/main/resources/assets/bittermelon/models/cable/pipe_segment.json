@@ -1,0 +1,22 @@
+{
+	"format_version": "1.21.11",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"texture": "block/iron_block"
+	},
+	"elements": [
+		{
+			"from": [6, 0, 7],
+			"to": [10, 4, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7, 0, 5]},
+			"faces": {
+				"north": {"uv": [6, 12, 10, 16], "texture": "#texture"},
+				"east": {"uv": [7, 12, 9, 16], "texture": "#texture"},
+				"south": {"uv": [6, 12, 10, 16], "texture": "#texture"},
+				"west": {"uv": [7, 12, 9, 16], "texture": "#texture"},
+				"up": {"uv": [6, 5.5, 10, 7.5], "texture": "#texture"},
+				"down": {"uv": [6, 5.5, 10, 7.5], "texture": "#texture"}
+			}
+		}
+	]
+}

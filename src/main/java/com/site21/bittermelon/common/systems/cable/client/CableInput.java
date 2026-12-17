@@ -6,7 +6,9 @@ import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Quadrant;
 import com.site21.bittermelon.client.event.ClientSetup;
 import com.site21.bittermelon.common.systems.cable.CableType;
+import com.site21.bittermelon.common.systems.cable.CableUtil;
 import com.site21.bittermelon.common.systems.cable.networking.ModifyCable;
+import com.site21.bittermelon.common.systems.cable.networking.RemoveCable;
 import com.site21.bittermelon.init.neoforge.BitterItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -17,9 +19,11 @@ import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -39,15 +43,26 @@ public class CableInput {
     public record Placement(BlockPos pos, Direction face, int edge, int shape) {
     }
 
-    public static void placeCable() {
+    public static void handleInput(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isUseItem()) return;
+
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (!(mc.hitResult instanceof BlockHitResult hit) || player == null || mc.hitResult.getType() != HitResult.Type.BLOCK)
             return;
+
+        ItemStack held = player.getMainHandItem();
         Placement placement = detectPlacement(hit, player.isShiftKeyDown());
-        CableType type = CableType.CONDUIT;
-        CableStyle style = CableStyle.BLACK;
-        ClientPacketDistributor.sendToServer(new ModifyCable(placement.pos(), placement.face(), placement.edge(), placement.shape(), style, type));
+
+        if (held.is(BitterItems.WIRE_CUTTERS)) {
+            event.setCanceled(true);
+            ClientPacketDistributor.sendToServer(new RemoveCable(placement.pos(), placement.face(), placement.edge(), placement.shape()));
+        } else if (held.is(BitterItems.WIRE.get())) {
+            event.setCanceled(true);
+            CableType type = CableType.PIPE;
+            CableStyle style = CableStyle.COPPER;
+            ClientPacketDistributor.sendToServer(new ModifyCable(placement.pos(), placement.face(), placement.edge(), placement.shape(), style, type));
+        }
     }
 
     public static Placement detectPlacement(BlockHitResult hit, boolean holdingShift) {
@@ -119,13 +134,20 @@ public class CableInput {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null) return null;
-        if (!player.getMainHandItem().is(BitterItems.WIRE.get())) return null;
+        ItemStack held = player.getMainHandItem();
+        if (!held.is(BitterItems.WIRE.get()) && !held.is(BitterItems.WIRE_CUTTERS)) return null;
         if (!(mc.hitResult instanceof BlockHitResult hit) || mc.hitResult.getType() != HitResult.Type.BLOCK)
             return null;
         Placement placement = detectPlacement(hit, player.isShiftKeyDown());
 
-        CableType type = CableType.CONDUIT;
-        CableStyle style = CableStyle.BLACK;
+        CableType type = CableType.PIPE;
+        CableStyle style = CableStyle.COPPER;
+
+        if (held.is(BitterItems.WIRE_CUTTERS)) {
+            if (!CableUtil.hasCable(mc.level, placement.pos(), placement.face(), placement.edge(), placement.shape())) {
+                return null;
+            }
+        }
 
         if (previous != null
                 && previous.pos.equals(placement.pos())
@@ -153,7 +175,6 @@ public class CableInput {
         if (state == null || state.parts == null) return;
         BlockPos pos = state.pos;
         Vec3 cameraPos = levelState.cameraRenderState.pos;
-
         poseStack.pushPose();
         poseStack.scale(0.999f, 0.999f, 0.999f);
         poseStack.translate(pos.getX() - cameraPos.x, pos.getY() - cameraPos.y, pos.getZ() - cameraPos.z);

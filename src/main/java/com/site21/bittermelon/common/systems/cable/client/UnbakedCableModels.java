@@ -41,14 +41,14 @@ public class UnbakedCableModels implements UnbakedStandaloneModel<CableModels> {
                 ResolvedModel segment = baker.getModel(id(type, CablePart.SEGMENT, style));
                 for (Direction face : Direction.values()) {
                     OctahedralGroup faceRotation = FACES[face.ordinal()];
-                    float[] OFFSETS = {-7, -3.5f, 0, 3.5f, 7};
+                    float[] offsets = type.offsets;
                     for (int row = 0; row < 5; row++) {
                         for (int col = 0; col < 5; col++) {
                             boolean rowOdd = row % 2 == 1;
                             boolean colOdd = col % 2 == 1;
                             if (rowOdd && colOdd) continue;
                             ResolvedModel model = rowOdd || colOdd ? segment : dot;
-                            Transformation offset = translate(OFFSETS[col] / 16f, 0, OFFSETS[row] / 16f);
+                            Transformation offset = translate(offsets[col] / 16f, 0, offsets[row] / 16f);
                             if (colOdd)
                                 offset = offset.compose(BlockModelRotation.get(OctahedralGroup.BLOCK_ROT_Y_90).transformation());
                             parts[type.ordinal()][style.ordinal()][face.ordinal()][row * 5 + col] = bakePart(model, baker, faceRotation, offset);
