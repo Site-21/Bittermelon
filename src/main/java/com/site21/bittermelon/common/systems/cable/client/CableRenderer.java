@@ -17,6 +17,7 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -25,6 +26,7 @@ import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import static com.site21.bittermelon.common.systems.cable.client.CableInput.FACE_ROTATIONS;
 import static com.site21.bittermelon.init.neoforge.BitterAttachmentTypes.CABLES;
@@ -45,68 +47,8 @@ public class CableRenderer {
         LevelRenderer renderer = Minecraft.getInstance().levelRenderer;
         for (int sectionY : sectionYs) {
             renderer.setSectionDirty(pos.x(), sectionY, pos.z());
+            CableXrayRenderer.CACHED_SECTIONS.remove(SectionPos.of(pos, sectionY).origin().asLong());
         }
-    }
-
-    public static Snapshot createSnapshot(Level level, BlockPos origin) {
-        LevelChunk chunk = level.getChunkSource().getChunkNow(origin.getX() >> 4, origin.getZ() >> 4);
-        if (chunk == null) return null;
-
-        CableChunk cableChunk = chunk.getExistingDataOrNull(CABLES.get());
-        if (cableChunk == null) return null;
-
-        CableSection section = cableChunk.getSection(origin.getY() >> 4);
-        if (section == null) return null;
-
-        CableModels models = Minecraft.getInstance().getModelManager().getStandaloneModel(ClientSetup.CABLE_KEY);
-        if (models == null) return null;
-
-        Snapshot snapshot = new Snapshot();
-        snapshot.origin = origin;
-        snapshot.cables = new ArrayList<>();
-
-        Int2IntOpenHashMap cables = section.getCables();
-        Int2IntOpenHashMap grids = new Int2IntOpenHashMap();
-        for (var entry : cables.int2IntEntrySet()) {
-            int key = entry.getIntKey();
-            int content = entry.getIntValue();
-            BlockPos pos = CableSection.extractPos(key, origin.getX(), origin.getY(), origin.getZ());
-            if (level.getBlockState(pos).isSolidRender()) continue;
-
-            int sectionPos = CableSection.extractRawSectionPos(key);
-            int face = CableSection.extractRawFace(key);
-            int edge = CableSection.extractEdge(key);
-            int shape = CableSection.extractShape(content);
-            int type = CableSection.extractType(content);
-            int style = CableSection.extractStyle(content);
-            int grid = getGrid(edge, shape);
-            grids.mergeInt(sectionPos << 9 | face << 6 | style << 2 | type, grid, (a, b) -> a | b);
-        }
-
-        for (var entry : grids.int2IntEntrySet()) {
-            int groupKey = entry.getIntKey();
-            BlockPos pos = CableSection.extractPos(groupKey >>> 9 << 6, origin.getX(), origin.getY(), origin.getZ());
-            Direction face = Direction.values()[(groupKey >> 6) & 0x7];
-            CableStyle style = CableStyle.values()[(groupKey >> 2) & 0xF];
-            CableType type = CableType.values()[groupKey & 0x3];
-
-            snapshot.cables.add(new RenderCable(pos, getParts(models, type, style, face, entry.getIntValue())));
-        }
-
-        return snapshot;
-    }
-
-    public static int getGrid(int edge, int shape) {
-        return edge < 0 ? SHAPE_SLOTS[shape] : EDGE_SLOTS[edge][shape];
-    }
-
-    public static List<QuadCollection> getParts(CableModels models, CableType type, CableStyle style, Direction face, int grid) {
-        List<QuadCollection> parts = new ArrayList<>();
-        while (grid != 0) {
-            parts.add(models.get(type, style, face, Integer.numberOfTrailingZeros(grid)));
-            grid &= grid - 1;
-        }
-        return parts;
     }
 
     public static void render(Snapshot snapshot, AddSectionGeometryEvent.SectionRenderingContext context) {
@@ -129,7 +71,55 @@ public class CableRenderer {
         }
     }
 
-    public static List<QuadCollection> build(CableModels models, CableType type, CableStyle style, Direction face, int grid) {
+    public static Snapshot createSnapshot(Level level, BlockPos origin) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(origin.getX() >> 4, origin.getZ() >> 4);
+        if (chunk == null) return null;
+
+        CableChunk cableChunk = chunk.getExistingDataOrNull(CABLES.get());
+        if (cableChunk == null) return null;
+
+        CableSection section = cableChunk.getSection(origin.getY() >> 4);
+        if (section == null) return null;
+
+        CableModels models = Minecraft.getInstance().getModelManager().getStandaloneModel(ClientSetup.CABLE_KEY);
+        if (models == null) return null;
+
+        Snapshot snapshot = new Snapshot();
+        snapshot.origin = origin;
+        snapshot.cables = new ArrayList<>();
+        collectCables(section, origin, models, (pos) -> !level.getBlockState(pos).isSolidRender(), snapshot.cables);
+        return snapshot;
+    }
+
+    public static void collectCables(CableSection section, BlockPos origin, CableModels models, Predicate<BlockPos> filter, List<RenderCable> out) {
+        Int2IntOpenHashMap grids = new Int2IntOpenHashMap();
+        for (var entry : section.getCables().int2IntEntrySet()) {
+            int key = entry.getIntKey();
+            int content = entry.getIntValue();
+            BlockPos pos = CableSection.extractPos(key, origin.getX(), origin.getY(), origin.getZ());
+            if (!filter.test(pos)) continue;
+            int sectionPos = CableSection.extractRawSectionPos(key);
+            int face = CableSection.extractRawFace(key);
+            int edge = CableSection.extractEdge(key);
+            int shape = CableSection.extractShape(content);
+            int type = CableSection.extractType(content);
+            int style = CableSection.extractStyle(content);
+
+            int grid = getGrid(edge, shape);
+            grids.mergeInt(sectionPos << 9 | face << 6 | style << 2 | type, grid, (a, b) -> a | b);
+        }
+
+        for (var entry : grids.int2IntEntrySet()) {
+            int groupKey = entry.getIntKey();
+            BlockPos pos = CableSection.extractPos(groupKey >>> 9 << 6, origin.getX(), origin.getY(), origin.getZ());
+            Direction face = Direction.values()[(groupKey >> 6) & 0x7];
+            CableStyle style = CableStyle.values()[(groupKey >> 2) & 0xF];
+            CableType type = CableType.values()[groupKey & 0x3];
+            out.add(new RenderCable(pos, buildCulledParts(models, type, style, face, entry.getIntValue())));
+        }
+    }
+
+    public static List<QuadCollection> buildCulledParts(CableModels models, CableType type, CableStyle style, Direction face, int grid) {
         List<QuadCollection> parts = new ArrayList<>();
         OctahedralGroup toLocal = FACE_ROTATIONS[face.ordinal()].inverse();
 
@@ -161,6 +151,14 @@ public class CableRenderer {
         }
 
         return parts;
+    }
+
+    public static int getGrid(int edge, int shape) {
+        return edge < 0 ? SHAPE_SLOTS[shape] : EDGE_SLOTS[edge][shape];
+    }
+
+    private static boolean isSlotOccupied(int grid, int slot) {
+        return (grid & 1 << slot) != 0;
     }
 
     private static int[] createShapeSlots() {
@@ -217,9 +215,5 @@ public class CableRenderer {
             }
         }
         return rotated;
-    }
-
-    private static boolean isSlotOccupied(int grid, int slot) {
-        return (grid & 1 << slot) != 0;
     }
 }

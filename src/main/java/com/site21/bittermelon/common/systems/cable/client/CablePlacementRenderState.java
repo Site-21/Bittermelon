@@ -10,5 +10,6 @@ public class CablePlacementRenderState {
     BlockPos pos;
     int slot;
     CableType type;
+    CableStyle style;
     List<QuadCollection> parts;
 }

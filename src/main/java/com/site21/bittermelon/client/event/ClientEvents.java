@@ -12,7 +12,7 @@ import com.site21.bittermelon.common.content.items.wire.client.WireOverlayExtrac
 import com.site21.bittermelon.common.systems.blockdamage.client.BlockDamageExtractor;
 import com.site21.bittermelon.common.systems.cable.client.CableInput;
 import com.site21.bittermelon.common.systems.cable.client.CableRenderer;
-import com.site21.bittermelon.common.systems.cable.client.CableXray;
+import com.site21.bittermelon.common.systems.cable.client.CableXrayRenderer;
 import com.site21.bittermelon.common.systems.carry.CarryHandler;
 import com.site21.bittermelon.common.systems.carry.CarryRenderer;
 import com.site21.bittermelon.common.systems.carry.ThrowCarriedEntity;
@@ -31,11 +31,15 @@ import com.site21.bittermelon.init.neoforge.BitterMobEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -44,6 +48,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -87,15 +92,28 @@ public class ClientEvents {
 //            }
 //        }
         FlashlightRenderer.INSTANCE.updateUBO(List.of(), event.getCamera());
-        event.getRenderState().setRenderData(ClientSetup.CABLE_PLACEMENT, CableInput.getPlacementState());
-        CableXray.extractCableRenderState(event.getRenderState(), event.getLevelRenderer(), event.getFrustum(), event.getLevel());
+        LevelRenderState renderState = event.getRenderState();
+        renderState.setRenderData(ClientSetup.CABLE_PLACEMENT,
+                CableInput.getPlacementState(renderState.getRenderData(ClientSetup.CABLE_PLACEMENT)));
+        CableXrayRenderer.extractCableRenderState(renderState, event.getLevelRenderer(), event.getFrustum(), event.getLevel());
     }
 
     @SubscribeEvent
     public static void submitCustomGeometry(SubmitCustomGeometryEvent event) {
         CarryRenderer.renderCarriedEntity(event.getLevelRenderState().cameraRenderState, event.getPoseStack(), event.getSubmitNodeCollector());
         CableInput.renderCablePlacement(event.getLevelRenderState(), event.getSubmitNodeCollector(), event.getPoseStack());
-        CableXray.renderCableXray(event.getLevelRenderState(), event.getSubmitNodeCollector(), event.getPoseStack());
+        CableXrayRenderer.renderCableXray(event.getLevelRenderState(), event.getSubmitNodeCollector(), event.getPoseStack());
+    }
+
+    @SubscribeEvent
+    public static void onChunkUnload(ChunkEvent.Unload event) {
+        if (event.getLevel().isClientSide()) {
+            ChunkAccess chunk = event.getChunk();
+            ChunkPos pos = chunk.getPos();
+            for (int sectionY = chunk.getMinSectionY(); sectionY <= chunk.getMaxSectionY(); sectionY++) {
+                CableXrayRenderer.CACHED_SECTIONS.remove(SectionPos.of(pos, sectionY).origin().asLong());
+            }
+        }
     }
 
     @SubscribeEvent

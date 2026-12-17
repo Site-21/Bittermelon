@@ -21,6 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import static com.site21.bittermelon.common.systems.cable.client.CableRenderer.*;
@@ -45,7 +46,7 @@ public class CableInput {
             return;
         Placement placement = detectPlacement(hit, player.isShiftKeyDown());
         CableType type = CableType.CONDUIT;
-        CableStyle style = CableStyle.COPPER;
+        CableStyle style = CableStyle.BLACK;
         ClientPacketDistributor.sendToServer(new ModifyCable(placement.pos(), placement.face(), placement.edge(), placement.shape(), style, type));
     }
 
@@ -114,9 +115,7 @@ public class CableInput {
         return new Placement(pos, face, edge, shape);
     }
 
-    public static CablePlacementRenderState getPlacementState() {
-        CablePlacementRenderState state = new CablePlacementRenderState();
-
+    public static CablePlacementRenderState getPlacementState(@Nullable CablePlacementRenderState previous) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null) return null;
@@ -126,14 +125,26 @@ public class CableInput {
         Placement placement = detectPlacement(hit, player.isShiftKeyDown());
 
         CableType type = CableType.CONDUIT;
-        CableStyle style = CableStyle.IRON;
+        CableStyle style = CableStyle.BLACK;
 
+        if (previous != null
+                && previous.pos.equals(placement.pos())
+                && previous.slot == placement.shape()
+                && previous.type == type
+                && previous.style == style
+        ) {
+            return previous;
+        }
+
+        CablePlacementRenderState state = new CablePlacementRenderState();
         state.slot = placement.shape();
         state.pos = placement.pos();
         state.type = type;
+        state.style = style;
+
         CableModels models = Minecraft.getInstance().getModelManager().getStandaloneModel(ClientSetup.CABLE_KEY);
         if (models == null) return null;
-        state.parts = getParts(models, type, style, placement.face(), getGrid(placement.edge(), placement.shape()));
+        state.parts = buildCulledParts(models, type, style, placement.face(), getGrid(placement.edge(), placement.shape()));
         return state;
     }
 
