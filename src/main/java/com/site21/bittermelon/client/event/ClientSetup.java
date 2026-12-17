@@ -314,6 +314,11 @@ public class ClientSetup {
                 Identifier.fromNamespaceAndPath(Bittermelon.MOD_ID, "base_color"),
                 BaseColor.MAP_CODEC
         );
+
+        event.register(
+                Identifier.fromNamespaceAndPath(Bittermelon.MOD_ID, "cable_color"),
+                CableColor.MAP_CODEC
+        );
     }
 
     @SubscribeEvent

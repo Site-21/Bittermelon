@@ -4,6 +4,7 @@ import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Quadrant;
 import com.mojang.math.Transformation;
 import com.site21.bittermelon.Bittermelon;
+import com.site21.bittermelon.common.systems.cable.CableStyle;
 import com.site21.bittermelon.common.systems.cable.CableType;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;

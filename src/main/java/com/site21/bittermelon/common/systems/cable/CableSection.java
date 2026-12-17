@@ -1,6 +1,5 @@
 package com.site21.bittermelon.common.systems.cable;
 
-import com.site21.bittermelon.common.systems.cable.client.CableStyle;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

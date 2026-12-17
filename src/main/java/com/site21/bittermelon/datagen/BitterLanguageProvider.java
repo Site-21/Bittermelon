@@ -39,6 +39,9 @@ public class BitterLanguageProvider extends LanguageProvider {
         addCustomItem(BUCKET_OF_MAGGOTS, "Bucket of Maggots");
         customItemTranslations.add(CHALK.get());
         customItemTranslations.add(HIGHLIGHTER.get());
+        customItemTranslations.add(CABLE.get());
+        customItemTranslations.add(CONDUIT.get());
+        customItemTranslations.add(PIPE.get());
         BitterItems.ITEMS.getEntries().forEach(this::addItemTranslation);
         BitterMobEffects.MOB_EFFECTS.getEntries().forEach(effect ->
                 addEffect(effect, formatName(effect.getKey().identifier().getPath())));

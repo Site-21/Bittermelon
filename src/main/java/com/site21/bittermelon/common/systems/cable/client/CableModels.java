@@ -1,5 +1,6 @@
 package com.site21.bittermelon.common.systems.cable.client;
 
+import com.site21.bittermelon.common.systems.cable.CableStyle;
 import com.site21.bittermelon.common.systems.cable.CableType;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.Direction;

@@ -5,10 +5,12 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Quadrant;
 import com.site21.bittermelon.client.event.ClientSetup;
+import com.site21.bittermelon.common.systems.cable.CableStyle;
 import com.site21.bittermelon.common.systems.cable.CableType;
 import com.site21.bittermelon.common.systems.cable.CableUtil;
 import com.site21.bittermelon.common.systems.cable.networking.ModifyCable;
 import com.site21.bittermelon.common.systems.cable.networking.RemoveCable;
+import com.site21.bittermelon.init.neoforge.BitterDataComponents;
 import com.site21.bittermelon.init.neoforge.BitterItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -57,11 +59,11 @@ public class CableInput {
         if (held.is(BitterItems.WIRE_CUTTERS)) {
             event.setCanceled(true);
             ClientPacketDistributor.sendToServer(new RemoveCable(placement.pos(), placement.face(), placement.edge(), placement.shape()));
-        } else if (held.is(BitterItems.WIRE.get())) {
+        } else if (held.has(BitterDataComponents.CABLE_INFO)) {
             event.setCanceled(true);
-            CableType type = CableType.PIPE;
-            CableStyle style = CableStyle.COPPER;
-            ClientPacketDistributor.sendToServer(new ModifyCable(placement.pos(), placement.face(), placement.edge(), placement.shape(), style, type));
+            CableInfo info = held.getOrDefault(BitterDataComponents.CABLE_INFO, new CableInfo(CableType.SMALL, CableStyle.BLACK));
+            ClientPacketDistributor.sendToServer(new ModifyCable(placement.pos(), placement.face(), placement.edge(),
+                    placement.shape(), info.style(), info.type()));
         }
     }
 
@@ -135,13 +137,14 @@ public class CableInput {
         Player player = mc.player;
         if (player == null) return null;
         ItemStack held = player.getMainHandItem();
-        if (!held.is(BitterItems.WIRE.get()) && !held.is(BitterItems.WIRE_CUTTERS)) return null;
+        if (!held.is(BitterItems.WIRE.get()) && !held.has(BitterDataComponents.CABLE_INFO)) return null;
         if (!(mc.hitResult instanceof BlockHitResult hit) || mc.hitResult.getType() != HitResult.Type.BLOCK)
             return null;
         Placement placement = detectPlacement(hit, player.isShiftKeyDown());
 
-        CableType type = CableType.PIPE;
-        CableStyle style = CableStyle.COPPER;
+        CableInfo info = held.getOrDefault(BitterDataComponents.CABLE_INFO, new CableInfo(CableType.SMALL, CableStyle.BLACK));
+        CableType type = info.type();
+        CableStyle style = info.style();
 
         if (held.is(BitterItems.WIRE_CUTTERS)) {
             if (!CableUtil.hasCable(mc.level, placement.pos(), placement.face(), placement.edge(), placement.shape())) {

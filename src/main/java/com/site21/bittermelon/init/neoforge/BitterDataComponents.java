@@ -5,10 +5,10 @@ import com.site21.bittermelon.Bittermelon;
 import com.site21.bittermelon.common.content.items.base.ItemSize;
 import com.site21.bittermelon.common.content.items.scps.scp377.Fortune;
 import com.site21.bittermelon.common.content.items.substance.pill.PillShape;
+import com.site21.bittermelon.common.systems.cable.client.CableInfo;
 import com.site21.bittermelon.common.systems.component.Smokable;
 import com.site21.bittermelon.common.systems.component.SubstanceContents;
 import com.site21.bittermelon.common.systems.component.heavy.Heavy;
-import com.site21.bittermelon.common.systems.component.heavy.WeightSource;
 import com.site21.bittermelon.common.systems.component.WireCutter;
 import com.site21.bittermelon.common.systems.component.medical.Retractor;
 import com.site21.bittermelon.common.systems.component.medical.Scalpel;
@@ -347,5 +347,10 @@ public class BitterDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SubstanceMixture>> SUBSTANCE_MIXTURE = DATA_COMPONENTS.registerComponentType(
             "substance_mixture",
             builder -> builder.persistent(SubstanceMixture.CODEC)
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CableInfo>> CABLE_INFO = DATA_COMPONENTS.registerComponentType(
+            "cable_info",
+            builder -> builder.persistent(CableInfo.CODEC)
     );
  }

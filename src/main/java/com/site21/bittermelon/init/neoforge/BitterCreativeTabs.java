@@ -1,6 +1,9 @@
 package com.site21.bittermelon.init.neoforge;
 
 import com.site21.bittermelon.Bittermelon;
+import com.site21.bittermelon.common.systems.cable.CableStyle;
+import com.site21.bittermelon.common.systems.cable.CableType;
+import com.site21.bittermelon.common.systems.cable.client.CableInfo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -37,6 +40,12 @@ public class BitterCreativeTabs {
                             output.accept(createDyedItem(CHALK.toStack(), color, "Chalk"));
                             output.accept(createDyedItem(HIGHLIGHTER.toStack(), color, "Highlighter"));
                         }
+
+                        for (CableStyle style : CableStyle.values()) {
+                            output.accept(createStyledCable(CABLE.toStack(), CableType.SMALL, style, "Cable"));
+                            output.accept(createStyledCable(CONDUIT.toStack(), CableType.CONDUIT, style, "Conduit"));
+                            output.accept(createStyledCable(PIPE.toStack(), CableType.PIPE, style, "Pipe"));
+                        }
                     })
                     .build()
     );
@@ -59,6 +68,13 @@ public class BitterCreativeTabs {
     private static @NotNull ItemStack createDyedItem(@NotNull ItemStack stack, DyeColor color, String nameSuffix) {
         stack.set(BASE_COLOR, color);
         stack.set(ITEM_NAME, Component.literal(WordUtils.capitalize(color.getName().replace("_", " ")) + " " + nameSuffix));
+        return stack;
+    }
+
+    @Contract("_, _, _, _ -> param1")
+    private static @NotNull ItemStack createStyledCable(@NotNull ItemStack stack, CableType type, CableStyle style, String nameSuffix) {
+        stack.set(BitterDataComponents.CABLE_INFO, new CableInfo(type, style));
+        stack.set(ITEM_NAME, Component.literal(WordUtils.capitalize(style.name().toLowerCase()) + " " + nameSuffix));
         return stack;
     }
 }

@@ -6,6 +6,7 @@ import com.mojang.math.OctahedralGroup;
 import com.site21.bittermelon.client.event.ClientSetup;
 import com.site21.bittermelon.common.systems.cable.CableChunk;
 import com.site21.bittermelon.common.systems.cable.CableSection;
+import com.site21.bittermelon.common.systems.cable.CableStyle;
 import com.site21.bittermelon.common.systems.cable.CableType;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntSet;

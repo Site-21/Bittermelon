@@ -33,6 +33,10 @@ import com.site21.bittermelon.common.content.items.wirecutters.WireCuttersItem;
 import com.site21.bittermelon.common.content.items.writablepaper.WritablePaper;
 import com.site21.bittermelon.common.content.items.writingutensils.ChalkItem;
 import com.site21.bittermelon.common.content.items.writingutensils.HighlighterItem;
+import com.site21.bittermelon.common.systems.cable.CableStyle;
+import com.site21.bittermelon.common.systems.cable.CableType;
+import com.site21.bittermelon.common.systems.cable.client.CableInfo;
+import com.site21.bittermelon.common.systems.cable.client.CablePart;
 import com.site21.bittermelon.common.systems.component.Smokable;
 import com.site21.bittermelon.common.systems.component.heavy.Heavy;
 import com.site21.bittermelon.common.systems.component.heavy.WeightSource;
@@ -640,4 +644,22 @@ public class BitterItems {
                                     new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 10000000, AttributeModifier.Operation.ADD_VALUE),
                                     EquipmentSlotGroup.MAINHAND)
                             .build())));
+
+    public static final DeferredItem<Item> CABLE = ITEMS.register("cable", registryName ->
+            new Item(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, registryName))
+                    .component(CABLE_INFO, new CableInfo(CableType.SMALL, CableStyle.COPPER))
+            ));
+
+    public static final DeferredItem<Item> CONDUIT = ITEMS.register("conduit", registryName ->
+            new Item(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, registryName))
+                    .component(CABLE_INFO, new CableInfo(CableType.CONDUIT, CableStyle.COPPER))
+            ));
+
+    public static final DeferredItem<Item> PIPE = ITEMS.register("pipe", registryName ->
+            new Item(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, registryName))
+                    .component(CABLE_INFO, new CableInfo(CableType.PIPE, CableStyle.COPPER))
+            ));
 }

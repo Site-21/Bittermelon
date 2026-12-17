@@ -1,6 +1,5 @@
 package com.site21.bittermelon.datagen;
 
-import com.github.stephengold.joltjni.operator.Op;
 import com.site21.bittermelon.Bittermelon;
 import com.site21.bittermelon.common.content.blocks.dirtyfloor.DirtyFloorBlock;
 import com.site21.bittermelon.common.content.blocks.electronics.keycardreader.KeycardReaderBlock;
@@ -14,7 +13,7 @@ import com.site21.bittermelon.common.content.entities.scp718.SCP718BlisterBlock;
 import com.site21.bittermelon.common.content.items.substance.pill.PillShape;
 import com.site21.bittermelon.common.systems.cable.CableType;
 import com.site21.bittermelon.common.systems.cable.client.CablePart;
-import com.site21.bittermelon.common.systems.cable.client.CableStyle;
+import com.site21.bittermelon.common.systems.cable.CableStyle;
 import com.site21.bittermelon.datagen.property.*;
 import com.site21.bittermelon.init.neoforge.BitterBlocks;
 import com.site21.bittermelon.init.neoforge.BitterItems;
@@ -250,6 +249,9 @@ public class BitterModelProvider extends ModelProvider {
         itemModels.generateFlatItem(BitterBlocks.SCP_330.get().asItem(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(BitterBlocks.METAL_DRUM.get().asItem(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(BitterBlocks.SMALL_CARDBOARD_BOX.get().asItem(), ModelTemplates.FLAT_ITEM);
+        generateCableItem(itemModels, CABLE.get());
+        generateCableItem(itemModels, CONDUIT.get());
+        generateCableItem(itemModels, PIPE.get());
     }
 
     private void generateCable(BlockModelGenerators blockModels, CableType type, CableStyle style, Identifier texture) {
@@ -636,6 +638,21 @@ public class BitterModelProvider extends ModelProvider {
                                 )
                         ),
                         Optional.of(ItemModelUtils.plainModel(modLocation("item/pill_round"))))
+        );
+    }
+
+    public void generateCableItem(@NotNull ItemModelGenerators itemModels, Item item) {
+        itemModels.itemModelOutput.accept(
+                item,
+                ItemModelUtils.tintedModel(
+                        itemModels.generateLayeredItem(
+                                item,
+                                new Material(ModelLocationUtils.getModelLocation(item)),
+                                new Material(ModelLocationUtils.getModelLocation(item, "_overlay"))
+                        ),
+                        ItemModelUtils.constantTint(-1),
+                        new CableColor(CableStyle.COPPER)
+                )
         );
     }
 

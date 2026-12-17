@@ -1,7 +1,7 @@
 package com.site21.bittermelon.common.systems.cable;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.core.Direction;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
@@ -21,5 +21,6 @@ public enum CableType {
     }
 
     public static final IntFunction<CableType> BY_ID = ByIdMap.continuous(CableType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
+    public static final Codec<CableType> CODEC = Codec.INT.xmap(BY_ID::apply, CableType::ordinal);
     public static final StreamCodec<ByteBuf, CableType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, CableType::ordinal);
 }
