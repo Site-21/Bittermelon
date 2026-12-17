@@ -1,5 +1,6 @@
 package com.site21.bittermelon.datagen;
 
+import com.github.stephengold.joltjni.operator.Op;
 import com.site21.bittermelon.Bittermelon;
 import com.site21.bittermelon.common.content.blocks.dirtyfloor.DirtyFloorBlock;
 import com.site21.bittermelon.common.content.blocks.electronics.keycardreader.KeycardReaderBlock;
@@ -11,6 +12,9 @@ import com.site21.bittermelon.common.content.blocks.properties.Placement;
 import com.site21.bittermelon.common.content.blocks.stickynote.StickyNoteBlock;
 import com.site21.bittermelon.common.content.entities.scp718.SCP718BlisterBlock;
 import com.site21.bittermelon.common.content.items.substance.pill.PillShape;
+import com.site21.bittermelon.common.systems.cable.CableType;
+import com.site21.bittermelon.common.systems.cable.client.CablePart;
+import com.site21.bittermelon.common.systems.cable.client.CableStyle;
 import com.site21.bittermelon.datagen.property.*;
 import com.site21.bittermelon.init.neoforge.BitterBlocks;
 import com.site21.bittermelon.init.neoforge.BitterItems;
@@ -120,6 +124,25 @@ public class BitterModelProvider extends ModelProvider {
         createDrum(blockModels, BitterBlocks.METAL_DRUM.get());
         layeredTinted(blockModels, BitterBlocks.RED_ICE.get());
         layeredTinted(blockModels, BitterBlocks.FROZEN_SUBSTANCE.get());
+        generateCable(blockModels, CableType.SMALL, CableStyle.COPPER, Identifier.withDefaultNamespace("block/copper_block"));
+        generateCable(blockModels, CableType.SMALL, CableStyle.IRON, Identifier.withDefaultNamespace("block/iron_block"));
+        generateCable(blockModels, CableType.SMALL, CableStyle.GOLD, Identifier.withDefaultNamespace("block/gold_block"));
+        generateCable(blockModels, CableType.SMALL, CableStyle.BLACK, Identifier.withDefaultNamespace("block/polished_blackstone"));
+        generateCable(blockModels, CableType.SMALL, CableStyle.GRAY, Identifier.withDefaultNamespace("block/polished_deepslate"));
+        generateCable(blockModels, CableType.SMALL, CableStyle.RED, Identifier.withDefaultNamespace("block/stripped_mangrove_log"));
+        generateCable(blockModels, CableType.SMALL, CableStyle.BLUE, Identifier.withDefaultNamespace("block/lapis_block"));
+        generateCable(blockModels, CableType.SMALL, CableStyle.GREEN, Identifier.withDefaultNamespace("block/green_terracotta"));
+        generateCable(blockModels, CableType.SMALL, CableStyle.YELLOW, Identifier.withDefaultNamespace("block/yellow_terracotta"));
+
+        generateCable(blockModels, CableType.CONDUIT, CableStyle.COPPER, Identifier.withDefaultNamespace("block/copper_block"));
+        generateCable(blockModels, CableType.CONDUIT, CableStyle.IRON, Identifier.withDefaultNamespace("block/iron_block"));
+        generateCable(blockModels, CableType.CONDUIT, CableStyle.GOLD, Identifier.withDefaultNamespace("block/gold_block"));
+        generateCable(blockModels, CableType.CONDUIT, CableStyle.BLACK, Identifier.withDefaultNamespace("block/polished_blackstone"));
+        generateCable(blockModels, CableType.CONDUIT, CableStyle.GRAY, Identifier.withDefaultNamespace("block/polished_deepslate"));
+        generateCable(blockModels, CableType.CONDUIT, CableStyle.RED, Identifier.withDefaultNamespace("block/stripped_mangrove_log"));
+        generateCable(blockModels, CableType.CONDUIT, CableStyle.BLUE, Identifier.withDefaultNamespace("block/lapis_block"));
+        generateCable(blockModels, CableType.CONDUIT, CableStyle.GREEN, Identifier.withDefaultNamespace("block/green_terracotta"));
+        generateCable(blockModels, CableType.CONDUIT, CableStyle.YELLOW, Identifier.withDefaultNamespace("block/yellow_terracotta"));
 
         // SubstanceFluid Containers
         itemModels.generateFlatItem(BEER_BOTTLE.get(), ModelTemplates.FLAT_ITEM);
@@ -214,6 +237,16 @@ public class BitterModelProvider extends ModelProvider {
         itemModels.generateFlatItem(BitterBlocks.SCP_330.get().asItem(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(BitterBlocks.METAL_DRUM.get().asItem(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(BitterBlocks.SMALL_CARDBOARD_BOX.get().asItem(), ModelTemplates.FLAT_ITEM);
+    }
+
+    private void generateCable(BlockModelGenerators blockModels, CableType type, CableStyle style, Identifier texture) {
+        for (CablePart part : CablePart.values()) {
+            String base = "cable/" + type.name().toLowerCase() + "_" + part.name().toLowerCase();
+            ModelTemplate template = new ModelTemplate(Optional.of(Bittermelon.identifier(base)), Optional.empty(), TextureSlot.TEXTURE);
+            String styleName = style.name().toLowerCase();
+            Material material = new Material(texture);
+            template.create(Bittermelon.identifier(base + "_" + styleName), TextureMapping.defaultTexture(material), blockModels.modelOutput);
+        }
     }
 
     public void generateSCP1079(@NotNull ItemModelGenerators itemModels) {

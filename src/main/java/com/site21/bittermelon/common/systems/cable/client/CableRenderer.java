@@ -75,17 +75,19 @@ public class CableRenderer {
             int edge = CableSection.extractEdge(key);
             int shape = CableSection.extractShape(content);
             int type = CableSection.extractType(content);
+            int style = CableSection.extractStyle(content);
             int grid = getGrid(edge, shape);
-            grids.mergeInt(sectionPos << 5 | face << 2 | type, grid, (a, b) -> a | b);
+            grids.mergeInt(sectionPos << 9 | face << 6 | style << 2 | type, grid, (a, b) -> a | b);
         }
 
         for (var entry : grids.int2IntEntrySet()) {
             int groupKey = entry.getIntKey();
-            BlockPos pos = CableSection.extractPos(groupKey >>> 5 << 6, origin.getX(), origin.getY(), origin.getZ());
-            Direction face = Direction.values()[(groupKey >> 2) & 0x7];
+            BlockPos pos = CableSection.extractPos(groupKey >>> 9 << 6, origin.getX(), origin.getY(), origin.getZ());
+            Direction face = Direction.values()[(groupKey >> 6) & 0x7];
+            CableStyle style = CableStyle.values()[(groupKey >> 2) & 0xF];
             CableType type = CableType.values()[groupKey & 0x3];
 
-            snapshot.cables.add(new RenderCable(pos, getParts(models, type, face, entry.getIntValue())));
+            snapshot.cables.add(new RenderCable(pos, getParts(models, type, style, face, entry.getIntValue())));
         }
 
         return snapshot;
@@ -95,10 +97,10 @@ public class CableRenderer {
         return edge < 0 ? SHAPE_SLOTS[shape] : EDGE_SLOTS[edge][shape];
     }
 
-    public static List<QuadCollection> getParts(CableModels models, CableType type, Direction face, int grid) {
+    public static List<QuadCollection> getParts(CableModels models, CableType type, CableStyle style, Direction face, int grid) {
         List<QuadCollection> parts = new ArrayList<>();
         while (grid != 0) {
-            parts.add(models.get(type, face, Integer.numberOfTrailingZeros(grid)));
+            parts.add(models.get(type, style, face, Integer.numberOfTrailingZeros(grid)));
             grid &= grid - 1;
         }
         return parts;

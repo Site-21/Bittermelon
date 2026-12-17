@@ -34,22 +34,25 @@ public class UnbakedCableModels implements UnbakedStandaloneModel<CableModels> {
 
     @Override
     public CableModels bake(ModelBaker baker, ModelDebugName name) {
-        QuadCollection[][][] parts = new QuadCollection[CableType.values().length][29][25];
+        QuadCollection[][][][] parts = new QuadCollection[CableType.values().length][CableStyle.values().length][29][25];
         for (CableType type : CableType.values()) {
-            ResolvedModel dot = baker.getModel(id(type, CablePart.DOT));
-            ResolvedModel segment = baker.getModel(id(type, CablePart.SEGMENT));
-            for (Direction face : Direction.values()) {
-                OctahedralGroup faceRotation = FACES[face.ordinal()];
-                float[] OFFSETS = {-7, -3.5f, 0, 3.5f, 7};
-                for (int row = 0; row < 5; row++) {
-                    for (int col = 0; col < 5; col++) {
-                        boolean rowOdd = row % 2 == 1;
-                        boolean colOdd = col % 2 == 1;
-                        if (rowOdd && colOdd) continue;
-                        ResolvedModel model = rowOdd || colOdd ? segment : dot;
-                        Transformation offset = translate(OFFSETS[col] / 16f, 0, OFFSETS[row] / 16f);
-                        if (colOdd) offset = offset.compose(BlockModelRotation.get(OctahedralGroup.BLOCK_ROT_Y_90).transformation());
-                        parts[type.ordinal()][face.ordinal()][row * 5 + col] = bakePart(model, baker, faceRotation, offset);
+            for (CableStyle style : CableStyle.values()) {
+                ResolvedModel dot = baker.getModel(id(type, CablePart.DOT, style));
+                ResolvedModel segment = baker.getModel(id(type, CablePart.SEGMENT, style));
+                for (Direction face : Direction.values()) {
+                    OctahedralGroup faceRotation = FACES[face.ordinal()];
+                    float[] OFFSETS = {-7, -3.5f, 0, 3.5f, 7};
+                    for (int row = 0; row < 5; row++) {
+                        for (int col = 0; col < 5; col++) {
+                            boolean rowOdd = row % 2 == 1;
+                            boolean colOdd = col % 2 == 1;
+                            if (rowOdd && colOdd) continue;
+                            ResolvedModel model = rowOdd || colOdd ? segment : dot;
+                            Transformation offset = translate(OFFSETS[col] / 16f, 0, OFFSETS[row] / 16f);
+                            if (colOdd)
+                                offset = offset.compose(BlockModelRotation.get(OctahedralGroup.BLOCK_ROT_Y_90).transformation());
+                            parts[type.ordinal()][style.ordinal()][face.ordinal()][row * 5 + col] = bakePart(model, baker, faceRotation, offset);
+                        }
                     }
                 }
             }
@@ -116,13 +119,15 @@ public class UnbakedCableModels implements UnbakedStandaloneModel<CableModels> {
     public void resolveDependencies(Resolver resolver) {
         for (CableType type : CableType.values()) {
             for (CablePart part : CablePart.values()) {
-                resolver.markDependency(id(type, part));
+                for (CableStyle style : CableStyle.values()) {
+                    resolver.markDependency(id(type, part, style));
+                }
             }
         }
     }
 
-    private static Identifier id(CableType type, CablePart part) {
-        return Bittermelon.identifier("cable/" + type.name().toLowerCase() + "_" + part.name().toLowerCase());
+    private static Identifier id(CableType type, CablePart part, CableStyle style) {
+        return Bittermelon.identifier("cable/" + type.name().toLowerCase() + "_" + part.name().toLowerCase() + "_" + style.name().toLowerCase());
     }
 
     private static Transformation translate(float x, float y, float z) {

@@ -1,5 +1,6 @@
 package com.site21.bittermelon.common.systems.cable;
 
+import com.site21.bittermelon.common.systems.cable.client.CableStyle;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,20 +25,21 @@ public class CableSection {
         cables.put(key, content);
     }
 
-    public void modify(int sx, int sy, int sz, int layer, Direction face, int edge, int shape, DyeColor color, int type) {
+    public void modify(int sx, int sy, int sz, int layer, Direction face, int edge, int shape, CableStyle style, CableType type) {
         int key = key(sx, sy, sz, layer, lane(face, edge));
         int existing = cables.getOrDefault(key, 0);
-        int content = content(shape | extractShape(existing), color.getId(), type);
+        int content = content(shape | extractShape(existing), style.ordinal(), type.ordinal());
         cables.put(key, content);
     }
 
-    public boolean isFree(int sx, int sy, int sz, int layer, Direction face, int edge, DyeColor color, int type) {
+    public boolean isFree(int sx, int sy, int sz, int layer, Direction face, int edge, int shape, CableStyle style, CableType type) {
         int key = key(sx, sy, sz, layer, lane(face, edge));
         if (!cables.containsKey(key)) return true;
         int existing = cables.get(key);
-        int existingColor = extractColor(existing);
+        int existingStyle = extractStyle(existing);
         int existingType = extractType(existing);
-        return existingColor == color.getId() && existingType == type;
+        int existingShape = extractShape(existing);
+        return existingStyle == style.ordinal() && existingType == type.ordinal() && (~existingShape & shape) != 0;
     }
 
     private int lane(Direction face, int edge) {
@@ -79,7 +81,7 @@ public class CableSection {
         return (content >>> 9) & 0x3;
     }
 
-    public static int extractColor(int content) {
+    public static int extractStyle(int content) {
         return (content >>> 4) & 0xF;
     }
 
