@@ -23,6 +23,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Vector3f;
 
+import static com.site21.bittermelon.common.systems.cable.client.CableRenderer.*;
+
 public class CableInput {
     public static final OctahedralGroup[] FACE_ROTATIONS = {
             OctahedralGroup.IDENTITY,
@@ -39,16 +41,17 @@ public class CableInput {
     public static void placeCable() {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (!(mc.hitResult instanceof BlockHitResult hit) || player == null || mc.hitResult.getType() != HitResult.Type.BLOCK) return;
-        Placement placement = detectPlacement(hit);
+        if (!(mc.hitResult instanceof BlockHitResult hit) || player == null || mc.hitResult.getType() != HitResult.Type.BLOCK)
+            return;
+        Placement placement = detectPlacement(hit, player.isShiftKeyDown());
         CableType type = CableType.CONDUIT;
-        CableStyle style = CableStyle.BLUE;
+        CableStyle style = CableStyle.COPPER;
         ClientPacketDistributor.sendToServer(new ModifyCable(placement.pos(), placement.face(), placement.edge(), placement.shape(), style, type));
     }
 
-    public static Placement detectPlacement(BlockHitResult hit) {
-        Direction direction = hit.getDirection();
-        BlockPos pos = hit.getBlockPos().relative(direction);
+    public static Placement detectPlacement(BlockHitResult hit, boolean holdingShift) {
+        Direction direction = holdingShift ? hit.getDirection().getOpposite() : hit.getDirection();
+        BlockPos pos = holdingShift ? hit.getBlockPos() : hit.getBlockPos().relative(direction);
         Direction edgeDir = Direction.DOWN;
 
         boolean right = false;
@@ -118,10 +121,11 @@ public class CableInput {
         Player player = mc.player;
         if (player == null) return null;
         if (!player.getMainHandItem().is(BitterItems.WIRE.get())) return null;
-        if (!(mc.hitResult instanceof BlockHitResult hit) || mc.hitResult.getType() != HitResult.Type.BLOCK) return null;
-        Placement placement = detectPlacement(hit);
+        if (!(mc.hitResult instanceof BlockHitResult hit) || mc.hitResult.getType() != HitResult.Type.BLOCK)
+            return null;
+        Placement placement = detectPlacement(hit, player.isShiftKeyDown());
 
-        CableType type = CableType.SMALL;
+        CableType type = CableType.CONDUIT;
         CableStyle style = CableStyle.IRON;
 
         state.slot = placement.shape();
@@ -129,7 +133,7 @@ public class CableInput {
         state.type = type;
         CableModels models = Minecraft.getInstance().getModelManager().getStandaloneModel(ClientSetup.CABLE_KEY);
         if (models == null) return null;
-        state.parts = CableRenderer.getParts(models, type, style, placement.face(), CableRenderer.getGrid(placement.edge(), placement.shape()));
+        state.parts = getParts(models, type, style, placement.face(), getGrid(placement.edge(), placement.shape()));
         return state;
     }
 

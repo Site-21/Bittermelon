@@ -2,6 +2,7 @@ package com.site21.bittermelon.common.systems.cable.client;
 
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.OctahedralGroup;
 import com.site21.bittermelon.client.event.ClientSetup;
 import com.site21.bittermelon.common.systems.cable.CableChunk;
 import com.site21.bittermelon.common.systems.cable.CableSection;
@@ -25,13 +26,15 @@ import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.site21.bittermelon.common.systems.cable.client.CableInput.FACE_ROTATIONS;
 import static com.site21.bittermelon.init.neoforge.BitterAttachmentTypes.CABLES;
 
 public class CableRenderer {
     private static final int[] SHAPE_SLOTS = createShapeSlots();
     private static final int[][] EDGE_SLOTS = createEdgeSlots();
 
-    private record RenderCable(BlockPos pos, List<QuadCollection> parts) {}
+    public record RenderCable(BlockPos pos, List<QuadCollection> parts) {
+    }
 
     public static class Snapshot {
         List<RenderCable> cables;
@@ -126,6 +129,40 @@ public class CableRenderer {
         }
     }
 
+    public static List<QuadCollection> build(CableModels models, CableType type, CableStyle style, Direction face, int grid) {
+        List<QuadCollection> parts = new ArrayList<>();
+        OctahedralGroup toLocal = FACE_ROTATIONS[face.ordinal()].inverse();
+
+        int remaining = grid;
+        while (remaining != 0) {
+            int slot = Integer.numberOfTrailingZeros(remaining);
+
+            int left = slot - 1;
+            int right = slot + 1;
+            int up = slot - 5;
+            int down = slot + 5;
+            int row = slot / 5;
+            int col = slot % 5;
+
+            boolean[] directions = new boolean[6];
+            directions[Direction.WEST.ordinal()] = col > 0 && isSlotOccupied(grid, left);
+            directions[Direction.EAST.ordinal()] = col < 4 && isSlotOccupied(grid, right);
+            directions[Direction.NORTH.ordinal()] = row > 0 && isSlotOccupied(grid, up);
+            directions[Direction.SOUTH.ordinal()] = row < 4 && isSlotOccupied(grid, down);
+
+            QuadCollection.Builder builder = new QuadCollection.Builder();
+            for (BakedQuad quad : models.get(type, style, face, slot).getAll()) {
+                if (directions[toLocal.rotate(quad.direction()).ordinal()]) continue;
+                builder.addUnculledFace(quad);
+            }
+
+            parts.add(builder.build());
+            remaining &= remaining - 1;
+        }
+
+        return parts;
+    }
+
     private static int[] createShapeSlots() {
         int[] slots = new int[16];
         for (int i = 0; i < 16; i++) {
@@ -180,5 +217,9 @@ public class CableRenderer {
             }
         }
         return rotated;
+    }
+
+    private static boolean isSlotOccupied(int grid, int slot) {
+        return (grid & 1 << slot) != 0;
     }
 }

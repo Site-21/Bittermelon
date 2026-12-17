@@ -44,6 +44,7 @@ import com.site21.bittermelon.common.content.items.wire.client.WireState;
 import com.site21.bittermelon.common.systems.cable.client.CableModels;
 import com.site21.bittermelon.common.systems.cable.client.CablePlacementRenderState;
 import com.site21.bittermelon.common.systems.cable.client.UnbakedCableModels;
+import com.site21.bittermelon.common.systems.cable.client.XrayRenderState;
 import com.site21.bittermelon.common.systems.carry.CarryHandler;
 import com.site21.bittermelon.common.systems.character.networking.UpdateCharacter;
 import com.site21.bittermelon.common.systems.component.heavy.HeavyDecorator;
@@ -162,6 +163,10 @@ public class ClientSetup {
             Bittermelon.identifier("cable_placement")
     );
 
+    public static final ContextKey<XrayRenderState> CABLE_XRAY = new ContextKey<>(
+            Bittermelon.identifier("cable_xray")
+    );
+
     public static final StandaloneModelKey<CableModels> CABLE_KEY = new StandaloneModelKey<>(() -> "bittermelon:cables");
 
     @SubscribeEvent
@@ -213,6 +218,7 @@ public class ClientSetup {
     public static void registerRenderPipelines(@NotNull RegisterRenderPipelinesEvent event) {
         event.registerPipeline(BitterRenderPipelines.CHOCOLATE_PIPELINE);
         event.registerPipeline(BitterRenderPipelines.CONE_PIPELINE);
+        event.registerPipeline(BitterRenderPipelines.CABLE_XRAY);
     }
 
     @SubscribeEvent

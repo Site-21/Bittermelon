@@ -12,6 +12,7 @@ import com.site21.bittermelon.common.content.items.wire.client.WireOverlayExtrac
 import com.site21.bittermelon.common.systems.blockdamage.client.BlockDamageExtractor;
 import com.site21.bittermelon.common.systems.cable.client.CableInput;
 import com.site21.bittermelon.common.systems.cable.client.CableRenderer;
+import com.site21.bittermelon.common.systems.cable.client.CableXray;
 import com.site21.bittermelon.common.systems.carry.CarryHandler;
 import com.site21.bittermelon.common.systems.carry.CarryRenderer;
 import com.site21.bittermelon.common.systems.carry.ThrowCarriedEntity;
@@ -87,12 +88,14 @@ public class ClientEvents {
 //        }
         FlashlightRenderer.INSTANCE.updateUBO(List.of(), event.getCamera());
         event.getRenderState().setRenderData(ClientSetup.CABLE_PLACEMENT, CableInput.getPlacementState());
+        CableXray.extractCableRenderState(event.getRenderState(), event.getLevelRenderer(), event.getFrustum(), event.getLevel());
     }
 
     @SubscribeEvent
     public static void submitCustomGeometry(SubmitCustomGeometryEvent event) {
         CarryRenderer.renderCarriedEntity(event.getLevelRenderState().cameraRenderState, event.getPoseStack(), event.getSubmitNodeCollector());
         CableInput.renderCablePlacement(event.getLevelRenderState(), event.getSubmitNodeCollector(), event.getPoseStack());
+        CableXray.renderCableXray(event.getLevelRenderState(), event.getSubmitNodeCollector(), event.getPoseStack());
     }
 
     @SubscribeEvent

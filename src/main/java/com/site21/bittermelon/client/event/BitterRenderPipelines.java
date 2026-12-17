@@ -10,6 +10,8 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.site21.bittermelon.Bittermelon;
 import net.minecraft.client.renderer.RenderPipelines;
 
+import static com.mojang.blaze3d.platform.CompareOp.GREATER_THAN;
+
 public class BitterRenderPipelines {
     public static final RenderPipeline CHOCOLATE_PIPELINE = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
             .withLocation(Bittermelon.identifier("pipeline/chocolate_entity"))
@@ -28,5 +30,15 @@ public class BitterRenderPipelines {
             .withCull(false)
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
             .withSampler("DepthSampler")
+            .build();
+
+    public static final RenderPipeline CABLE_XRAY = RenderPipeline.builder(RenderPipelines.BLOCK_SNIPPET)
+            .withLocation(Bittermelon.identifier("pipeline/cable_xray"))
+            .withShaderDefine("ALPHA_CUTOUT", 0.01f)
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(new DepthStencilState(GREATER_THAN, false, 1.0f, -10.0f))
+            .withSampler("Sampler0")
+            .withSampler("Sampler2")
+            .withCull(true)
             .build();
 }
