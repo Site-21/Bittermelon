@@ -5,9 +5,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Quadrant;
 import com.site21.bittermelon.client.event.ClientSetup;
-import com.site21.bittermelon.common.systems.cable.CableStyle;
-import com.site21.bittermelon.common.systems.cable.CableType;
-import com.site21.bittermelon.common.systems.cable.CableUtil;
+import com.site21.bittermelon.common.systems.cable.*;
 import com.site21.bittermelon.common.systems.cable.networking.ModifyCable;
 import com.site21.bittermelon.common.systems.cable.networking.RemoveCable;
 import com.site21.bittermelon.init.neoforge.BitterDataComponents;
@@ -42,7 +40,7 @@ public class CableInput {
             Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R270)
     };
 
-    public record Placement(BlockPos pos, Direction face, int edge, int shape) {
+    public record Placement(BlockPos pos, Direction face, CableSlot slot, CableShape shape) {
     }
 
     public static void handleInput(InputEvent.InteractionKeyMappingTriggered event) {
@@ -58,11 +56,11 @@ public class CableInput {
 
         if (held.is(BitterItems.WIRE_CUTTERS)) {
             event.setCanceled(true);
-            ClientPacketDistributor.sendToServer(new RemoveCable(placement.pos(), placement.face(), placement.edge(), placement.shape()));
+            ClientPacketDistributor.sendToServer(new RemoveCable(placement.pos(), placement.face(), placement.slot(), placement.shape()));
         } else if (held.has(BitterDataComponents.CABLE_INFO)) {
             event.setCanceled(true);
             CableInfo info = held.getOrDefault(BitterDataComponents.CABLE_INFO, new CableInfo(CableType.SMALL, CableStyle.BLACK));
-            ClientPacketDistributor.sendToServer(new ModifyCable(placement.pos(), placement.face(), placement.edge(),
+            ClientPacketDistributor.sendToServer(new ModifyCable(placement.pos(), placement.face(), placement.slot(),
                     placement.shape(), info.style(), info.type()));
         }
     }
@@ -70,7 +68,7 @@ public class CableInput {
     public static Placement detectPlacement(BlockHitResult hit, boolean holdingShift) {
         Direction direction = holdingShift ? hit.getDirection().getOpposite() : hit.getDirection();
         BlockPos pos = holdingShift ? hit.getBlockPos() : hit.getBlockPos().relative(direction);
-        Direction edgeDir = Direction.DOWN;
+        CableSlot slot = CableSlot.LEFT_RIGHT;
 
         boolean right = false;
 
@@ -91,45 +89,33 @@ public class CableInput {
         double along = nearest == west || nearest == east ? zDiff : xDiff;
         if (nearest < margin && Math.abs(along - 0.5) > 0.1) {
             if (nearest == west) {
-                edgeDir = Direction.WEST;
+                slot = CableSlot.LEFT;
                 right = zDiff < 0.5;
             } else if (nearest == east) {
-                edgeDir = Direction.EAST;
+                slot = CableSlot.RIGHT;
                 right = zDiff > 0.5;
             } else if (nearest == north) {
-                edgeDir = Direction.NORTH;
+                slot = CableSlot.TOP;
                 right = xDiff > 0.5;
             } else {
-                edgeDir = Direction.SOUTH;
+                slot = CableSlot.BOTTOM;
                 right = xDiff < 0.5;
             }
         }
 
-        int edge = switch (edgeDir) {
-            case NORTH -> 0;
-            case EAST -> 1;
-            case SOUTH -> 2;
-            case WEST -> 3;
-            default -> -1;
-        };
-        int segment = right ? 0b0100 : 0b1000;
-        int shape;
-
-        if (edge >= 0) {
-            shape = segment;
-        } else {
-            if (nearest == west) {
-                shape = 0b1000;
-            } else if (nearest == east) {
-                shape = 0b0100;
-            } else if (nearest == north) {
-                shape = 0b0010;
+        if (!slot.isEdge()) {
+            if (nearest == west || nearest == east) {
+                slot = CableSlot.LEFT_RIGHT;
+                right = nearest == east;
             } else {
-                shape = 0b0001;
+                slot = CableSlot.TOP_BOTTOM;
+                right = nearest == south;
             }
         }
 
-        return new Placement(pos, face, edge, shape);
+        CableShape shape = right ? CableShape.RIGHT : CableShape.LEFT;
+
+        return new Placement(pos, face, slot, shape);
     }
 
     public static CablePlacementRenderState getPlacementState(@Nullable CablePlacementRenderState previous) {
@@ -147,14 +133,14 @@ public class CableInput {
         CableStyle style = info.style();
 
         if (held.is(BitterItems.WIRE_CUTTERS)) {
-            if (!CableUtil.hasCable(mc.level, placement.pos(), placement.face(), placement.edge(), placement.shape())) {
+            if (!CableUtil.hasCable(mc.level, placement.pos(), placement.face(), placement.slot(), placement.shape())) {
                 return null;
             }
         }
 
         if (previous != null
                 && previous.pos.equals(placement.pos())
-                && previous.slot == placement.shape()
+                && previous.slot == placement.slot()
                 && previous.type == type
                 && previous.style == style
         ) {
@@ -162,14 +148,14 @@ public class CableInput {
         }
 
         CablePlacementRenderState state = new CablePlacementRenderState();
-        state.slot = placement.shape();
+        state.slot = placement.slot();
         state.pos = placement.pos();
         state.type = type;
         state.style = style;
 
         CableModels models = Minecraft.getInstance().getModelManager().getStandaloneModel(ClientSetup.CABLE_KEY);
         if (models == null) return null;
-        state.parts = buildCulledParts(models, type, style, placement.face(), getGrid(placement.edge(), placement.shape()));
+        state.parts = buildCulledParts(models, type, style, placement.face(), getGrid(placement.slot(), placement.shape().ordinal()));
         return state;
     }
 

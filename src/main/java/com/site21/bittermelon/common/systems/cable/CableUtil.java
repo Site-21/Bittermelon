@@ -15,12 +15,12 @@ public class CableUtil {
         return cableChunk.getSection(pos.getY() >> 4);
     }
 
-    public static boolean hasCable(Level level, BlockPos pos, Direction face, int edge, int shape) {
+    public static boolean hasCable(Level level, BlockPos pos, Direction face, CableSlot slot, CableShape shape) {
         CableSection section = getSection(level, pos);
         if (section == null) return false;
         int sx = pos.getX() & 0xF;
         int sy = pos.getY() & 0xF;
         int sz = pos.getZ() & 0xF;
-        return section.hasCable(sx, sy, sz, 0, face, edge, shape);
+        return section.hasCable(sx, sy, sz, 0, face, slot, shape);
     }
 }

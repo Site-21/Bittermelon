@@ -4,10 +4,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.OctahedralGroup;
 import com.site21.bittermelon.client.event.ClientSetup;
-import com.site21.bittermelon.common.systems.cable.CableChunk;
-import com.site21.bittermelon.common.systems.cable.CableSection;
-import com.site21.bittermelon.common.systems.cable.CableStyle;
-import com.site21.bittermelon.common.systems.cable.CableType;
+import com.site21.bittermelon.common.systems.cable.*;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.client.Minecraft;
@@ -33,7 +30,8 @@ import static com.site21.bittermelon.common.systems.cable.client.CableInput.FACE
 import static com.site21.bittermelon.init.neoforge.BitterAttachmentTypes.CABLES;
 
 public class CableRenderer {
-    private static final int[] SHAPE_SLOTS = createShapeSlots();
+    private static final int[] MIDDLE_LEFT_RIGHT = createMiddle(1 << 11 | 1 << 10, 1 << 14 | 1 << 13);
+    private static final int[] MIDDLE_TOP_BOTTOM = createMiddle(1 << 7 | 1 << 2, 1 << 22 | 1 << 17);
     private static final int[][] EDGE_SLOTS = createEdgeSlots();
 
     public record RenderCable(BlockPos pos, List<QuadCollection> parts) {
@@ -100,19 +98,19 @@ public class CableRenderer {
             BlockPos pos = CableSection.extractPos(key, origin.getX(), origin.getY(), origin.getZ());
             if (!filter.test(pos)) continue;
             int sectionPos = CableSection.extractRawSectionPos(key);
-            int face = CableSection.extractRawFace(key);
-            int edge = CableSection.extractEdge(key);
+            int face = CableSection.extractFace(key);
+            int slot = CableSection.extractSlot(key);
             int shape = CableSection.extractShape(content);
             int type = CableSection.extractType(content);
             int style = CableSection.extractStyle(content);
 
-            int grid = getGrid(edge, shape);
+            int grid = getGrid(CableSlot.BY_ID.apply(slot), shape);
             grids.mergeInt(sectionPos << 10 | face << 7 | style << 3 | type, grid, (a, b) -> a | b);
         }
 
         for (var entry : grids.int2IntEntrySet()) {
             int groupKey = entry.getIntKey();
-            BlockPos pos = CableSection.extractPos(groupKey >>> 10 << 6, origin.getX(), origin.getY(), origin.getZ());
+            BlockPos pos = CableSection.extractPos(groupKey >>> 10 << 7, origin.getX(), origin.getY(), origin.getZ());
             Direction face = Direction.values()[(groupKey >> 7) & 0x7];
             CableStyle style = CableStyle.values()[(groupKey >> 3) & 0xF];
             CableType type = CableType.values()[groupKey & 0x7];
@@ -154,51 +152,38 @@ public class CableRenderer {
         return parts;
     }
 
-    public static int getGrid(int edge, int shape) {
-        return edge < 0 ? SHAPE_SLOTS[shape] : EDGE_SLOTS[edge][shape];
+    public static int getGrid(CableSlot slot, int shape) {
+        return switch (slot) {
+            case LEFT_RIGHT -> MIDDLE_LEFT_RIGHT[shape];
+            case TOP_BOTTOM -> MIDDLE_TOP_BOTTOM[shape];
+            default -> EDGE_SLOTS[slot.ordinal() - 2][shape];
+        };
     }
 
     private static boolean isSlotOccupied(int grid, int slot) {
         return (grid & 1 << slot) != 0;
     }
 
-    private static int[] createShapeSlots() {
-        int[] slots = new int[16];
-        for (int i = 0; i < 16; i++) {
+    private static int[] createMiddle(int leftCells, int rightCells) {
+        int[] slots = new int[4];
+        for (int i = 0; i < 4; i++) {
             slots[i] = 1 << 12;
-
-            if ((i & 0x1) != 0) {
-                slots[i] |= 1 << 22 | 1 << 17;
-            }
-            if ((i & 0x2) != 0) {
-                slots[i] |= 1 << 7 | 1 << 2;
-            }
-            if ((i & 0x4) != 0) {
-                slots[i] |= 1 << 14 | 1 << 13;
-            }
-            if ((i & 0x8) != 0) {
-                slots[i] |= 1 << 11 | 1 << 10;
-            }
+            if ((i & 0b01) != 0) slots[i] |= leftCells;
+            if ((i & 0b10) != 0) slots[i] |= rightCells;
         }
-
         return slots;
     }
 
     private static int[][] createEdgeSlots() {
-        int[][] slots = new int[4][16];
+        int[][] slots = new int[4][4];
         for (int i = 0; i < 4; i++) {
-            int shape = i << 2;
-            slots[0][shape] = 1 << 2;
-            if ((shape & 0x4) != 0) {
-                slots[0][shape] |= 1 << 3 | 1 << 4;
-            }
-            if ((shape & 0x8) != 0) {
-                slots[0][shape] |= 1 << 1 | 1;
-            }
+            slots[0][i] = 1 << 2;
+            if ((i & 0b01) != 0) slots[0][i] |= 1 << 1 | 1;
+            if ((i & 0b10) != 0) slots[0][i] |= 1 << 3 | 1 << 4;
         }
 
         for (int edge = 1; edge < 4; edge++) {
-            for (int shape = 0; shape < 16; shape++) {
+            for (int shape = 0; shape < 4; shape++) {
                 slots[edge][shape] = rotateSlots(slots[edge - 1][shape]);
             }
         }

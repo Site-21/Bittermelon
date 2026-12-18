@@ -11,31 +11,31 @@ public class CableSection {
     public static CableSection unpack(int[] packed) {
         CableSection section = new CableSection();
         for (int value : packed) {
-            int key = value >>> 12;
-            int content = value & 0xFFF;
+            int key = value >>> 9;
+            int content = value & 0x1FF;
             section.cables.put(key, content);
         }
         return section;
     }
 
-    public void set(int sx, int sy, int sz, int layer, Direction face, int edge, int shape, DyeColor color, int type) {
-        int key = key(sx, sy, sz, layer, lane(face, edge));
-        int content = content(shape, color.getId(), type);
+    public void set(int sx, int sy, int sz, int layer, Direction face, CableSlot slot, CableShape shape, DyeColor color, CableType type) {
+        int key = key(sx, sy, sz, layer, lane(face, slot));
+        int content = content(shape.ordinal(), color.getId(), type.ordinal());
         cables.put(key, content);
     }
 
-    public void modify(int sx, int sy, int sz, int layer, Direction face, int edge, int shape, CableStyle style, CableType type) {
-        int key = key(sx, sy, sz, layer, lane(face, edge));
+    public void modify(int sx, int sy, int sz, int layer, Direction face, CableSlot slot, CableShape shape, CableStyle style, CableType type) {
+        int key = key(sx, sy, sz, layer, lane(face, slot));
         int existing = cables.getOrDefault(key, 0);
-        int content = content(shape | extractShape(existing), style.ordinal(), type.ordinal());
+        int content = content(shape.ordinal() | extractShape(existing), style.ordinal(), type.ordinal());
         cables.put(key, content);
     }
 
-    public boolean remove(int sx, int sy, int sz, int layer, Direction face, int edge, int shape) {
-        int key = key(sx, sy, sz, layer, lane(face, edge));
+    public boolean remove(int sx, int sy, int sz, int layer, Direction face, CableSlot slot, CableShape shape) {
+        int key = key(sx, sy, sz, layer, lane(face, slot));
         if (!cables.containsKey(key)) return false;
         int existing = cables.get(key);
-        int newShape = (~shape) & extractShape(existing);
+        int newShape = (~shape.ordinal()) & extractShape(existing);
         if (newShape == 0) {
             cables.remove(key);
         } else {
@@ -46,79 +46,72 @@ public class CableSection {
         return true;
     }
 
-    public boolean isFree(int sx, int sy, int sz, int layer, Direction face, int edge, int shape, CableStyle style, CableType type) {
-        int key = key(sx, sy, sz, layer, lane(face, edge));
+    public boolean isFree(int sx, int sy, int sz, int layer, Direction face, CableSlot slot, CableShape shape, CableStyle style, CableType type) {
+        int key = key(sx, sy, sz, layer, lane(face, slot));
         if (!cables.containsKey(key)) return true;
         int existing = cables.get(key);
         int existingStyle = extractStyle(existing);
         int existingType = extractType(existing);
         int existingShape = extractShape(existing);
-        return existingStyle == style.ordinal() && existingType == type.ordinal() && (~existingShape & shape) != 0;
+        return existingStyle == style.ordinal() && existingType == type.ordinal() && (~existingShape & shape.ordinal()) != 0;
     }
 
-    public boolean hasCable(int sx, int sy, int sz, int layer, Direction face, int edge, int shape) {
-        int key = key(sx, sy, sz, layer, lane(face, edge));
+    public boolean hasCable(int sx, int sy, int sz, int layer, Direction face, CableSlot slot, CableShape shape) {
+        int key = key(sx, sy, sz, layer, lane(face, slot));
         if (!cables.containsKey(key)) return false;
         int existing = cables.get(key);
         int existingShape = extractShape(existing);
-        return (existingShape & shape) != 0;
+        return (existingShape & shape.ordinal()) != 0;
     }
 
-    private int lane(Direction face, int edge) {
-        return edge >= 0 ? 6 + 4 * face.ordinal() + edge : face.ordinal();
+    private int lane(Direction face, CableSlot slot) {
+        return 6 * face.ordinal() + slot.ordinal();
     }
 
     public int key(int sx, int sy, int sz, int layer, int lane) {
         // sx, sy, sz are 0-15
         // layer is 0 or 1
-        // lane is 0-5 for middle lanes and 6 + 4 * (face ordinal) + edge for edge lanes
-        // edge is 0-3 in the face's grid: 0 top, 1 right, 2 bottom, 3 left
-        // For example, UP face (ordinal 1) and bottom edge (2) would be 6 + 4 * 1 + 2 = 12
-        return ((sx & 0xF) << 14) | ((sy & 0xF) << 10) | ((sz & 0xF) << 6) | ((layer & 0x1) << 5) | (lane & 0x1F);
+        // lane is 6 * face + slot
+        return ((sx & 0xF) << 15) | ((sy & 0xF) << 11) | ((sz & 0xF) << 7) | ((layer & 0x1) << 6) | (lane & 0x3F);
     }
 
-    public int content(int shape, int color, int type) {
-        // shape is [-x, +x, -y, +y]
-        // The y's only matter for the middle lane, i.e. 1011 is a T-shape, 1111 is a cross, and 0000 is a dot
-        // For edges the shape can be 0000, 0100, 1000, or 1100
-
-        // color is 0-15 for dye colors
+    public int content(int shape, int style, int type) {
+        // style is 0-15 for dye colors
         // type is 0-4 for wire types (small, conduit, medium, large, pipe)
-
-        return ((type & 0x7) << 8) | ((color & 0xF) << 4) | (shape & 0xF);
+        return ((type & 0x7) << 6) | ((style & 0xF) << 2) | (shape & 0x3);
     }
 
     public static BlockPos extractPos(int key, int sectionX, int sectionY, int sectionZ) {
-        int sx = (key >> 14) & 0xF;
-        int sy = (key >> 10) & 0xF;
-        int sz = (key >> 6) & 0xF;
+        int sx = (key >> 15) & 0xF;
+        int sy = (key >> 11) & 0xF;
+        int sz = (key >> 7) & 0xF;
         return new BlockPos(sectionX + sx, sectionY + sy, sectionZ + sz);
     }
 
     public static int extractShape(int content) {
-        return content & 0xF;
+        return content & 0x3;
     }
 
     public static int extractType(int content) {
-        return (content >>> 8) & 0x7;
+        return (content >>> 6) & 0x7;
     }
 
     public static int extractStyle(int content) {
-        return (content >>> 4) & 0xF;
+        return (content >>> 2) & 0xF;
     }
 
     public static int extractRawSectionPos(int key) {
-        return key >>> 6;
+        return key >>> 7;
     }
 
-    public static int extractRawFace(int key) {
-        int lane = key & 0x1F;
-        return lane < 6 ? lane : (lane - 6) / 4;
+    public static int extractFace(int key) {
+        int lane = key & 0x3F;
+        return lane / 6;
     }
 
-    public static int extractEdge(int key) {
-        int lane = key & 0x1F;
-        return lane < 6 ? -1 : (lane - 6) % 4;
+    public static int extractSlot(int key) {
+        int lane = key & 0x3F;
+        return lane % 6;
     }
 
     public Int2IntOpenHashMap getCables() {
@@ -133,7 +126,7 @@ public class CableSection {
         int[] packed = new int[cables.size()];
         int i = 0;
         for (var entry : cables.int2IntEntrySet()) {
-            packed[i++] = (entry.getIntKey() << 12) | (entry.getIntValue() & 0xFFF);
+            packed[i++] = (entry.getIntKey() << 9) | (entry.getIntValue() & 0x1FF);
         }
         return packed;
     }
