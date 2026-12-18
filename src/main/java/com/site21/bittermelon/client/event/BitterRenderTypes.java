@@ -42,6 +42,14 @@ public class BitterRenderTypes {
                             .createRenderSetup()
             );
 
+    public static final RenderType CABLE_PLACEMENT =
+            RenderType.create("bittermelon:cable_placement",
+                    RenderSetup.builder(BitterRenderPipelines.CABLE_PLACEMENT)
+                            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
+                            .useLightmap()
+                            .createRenderSetup()
+            );
+
     public static RenderType chocolate(Identifier texture) {
         return CHOCOLATE.apply(texture);
     }

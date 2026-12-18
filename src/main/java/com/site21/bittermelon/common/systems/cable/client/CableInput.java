@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Quadrant;
+import com.site21.bittermelon.client.event.BitterRenderTypes;
 import com.site21.bittermelon.client.event.ClientSetup;
 import com.site21.bittermelon.common.systems.cable.*;
 import com.site21.bittermelon.common.systems.cable.networking.ModifyCable;
@@ -12,7 +13,6 @@ import com.site21.bittermelon.init.neoforge.BitterDataComponents;
 import com.site21.bittermelon.init.neoforge.BitterItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
@@ -167,7 +167,7 @@ public class CableInput {
         poseStack.pushPose();
         poseStack.scale(0.999f, 0.999f, 0.999f);
         poseStack.translate(pos.getX() - cameraPos.x, pos.getY() - cameraPos.y, pos.getZ() - cameraPos.z);
-        collector.submitCustomGeometry(poseStack, RenderTypes.translucentMovingBlock(), (pose, buffer) -> {
+        collector.submitCustomGeometry(poseStack, BitterRenderTypes.CABLE_PLACEMENT, (pose, buffer) -> {
             QuadInstance instance = new QuadInstance();
             instance.setColor(0x55FFFFFF);
             for (QuadCollection part : state.parts) {

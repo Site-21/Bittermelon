@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.site21.bittermelon.Bittermelon;
 import net.minecraft.client.renderer.RenderPipelines;
 
+import static com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS;
 import static com.mojang.blaze3d.platform.CompareOp.GREATER_THAN;
 
 public class BitterRenderPipelines {
@@ -32,13 +33,20 @@ public class BitterRenderPipelines {
             .withSampler("DepthSampler")
             .build();
 
-    public static final RenderPipeline CABLE_XRAY = RenderPipeline.builder(RenderPipelines.BLOCK_SNIPPET)
-            .withLocation(Bittermelon.identifier("pipeline/cable_xray"))
+    public static final RenderPipeline.Snippet CABLE_SNIPPET = RenderPipeline.builder(RenderPipelines.BLOCK_SNIPPET)
             .withShaderDefine("ALPHA_CUTOUT", 0.01f)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withDepthStencilState(new DepthStencilState(GREATER_THAN, false, 1.0f, -10.0f))
             .withSampler("Sampler0")
             .withSampler("Sampler2")
-            .withCull(true)
+            .buildSnippet();
+
+    public static final RenderPipeline CABLE_XRAY = RenderPipeline.builder(CABLE_SNIPPET)
+            .withLocation(Bittermelon.identifier("pipeline/cable_xray"))
+            .withDepthStencilState(new DepthStencilState(GREATER_THAN, false, 1.0f, -10.0f))
+            .build();
+
+    public static final RenderPipeline CABLE_PLACEMENT = RenderPipeline.builder(CABLE_SNIPPET)
+            .withLocation(Bittermelon.identifier("pipeline/cable_placement"))
+            .withDepthStencilState(new DepthStencilState(ALWAYS_PASS, false, 1.0f, -10.0f))
             .build();
 }

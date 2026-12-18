@@ -7,6 +7,7 @@ import com.site21.bittermelon.client.event.ClientSetup;
 import com.site21.bittermelon.common.systems.cable.CableChunk;
 import com.site21.bittermelon.common.systems.cable.CableSection;
 import com.site21.bittermelon.init.neoforge.BitterAttachmentTypes;
+import com.site21.bittermelon.init.neoforge.BitterDataComponents;
 import com.site21.bittermelon.init.neoforge.BitterItems;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
@@ -39,7 +40,7 @@ public class CableXrayRenderer {
         Player player = mc.player;
         if (player == null) return;
         ItemStack held = player.getMainHandItem();
-        if (!held.is(BitterItems.WIRE.get()) && !held.is(BitterItems.WIRE_CUTTERS.get())) return;
+        if (!held.has(BitterDataComponents.CABLE_INFO) && !held.is(BitterItems.WIRE_CUTTERS.get())) return;
 
         CableModels models = Minecraft.getInstance().getModelManager().getStandaloneModel(ClientSetup.CABLE_KEY);
         if (models == null) return;

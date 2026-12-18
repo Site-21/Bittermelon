@@ -219,6 +219,7 @@ public class ClientSetup {
         event.registerPipeline(BitterRenderPipelines.CHOCOLATE_PIPELINE);
         event.registerPipeline(BitterRenderPipelines.CONE_PIPELINE);
         event.registerPipeline(BitterRenderPipelines.CABLE_XRAY);
+        event.registerPipeline(BitterRenderPipelines.CABLE_PLACEMENT);
     }
 
     @SubscribeEvent
