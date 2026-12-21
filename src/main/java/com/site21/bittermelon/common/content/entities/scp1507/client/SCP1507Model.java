@@ -1,11 +1,15 @@
 package com.site21.bittermelon.common.content.entities.scp1507.client;
 
+import com.site21.bittermelon.common.content.entities.scp1507.SCP1507;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Pose;
 import org.jetbrains.annotations.NotNull;
+
+import static com.site21.bittermelon.common.content.entities.scp1507.SCP1507.FADE_DURATION;
 
 public class SCP1507Model extends EntityModel<SCP1507RenderState> {
     ModelPart leftLeg;
@@ -39,10 +43,11 @@ public class SCP1507Model extends EntityModel<SCP1507RenderState> {
     @Override
     public void setupAnim(@NotNull SCP1507RenderState renderState) {
         super.setupAnim(renderState);
-
         root.visible = renderState.deathTime == 0;
         leftLeg.visible = renderState.leftLegAttached;
         rightLeg.visible = renderState.rightLegAttached;
+
+        if (renderState.pose == Pose.SLEEPING) return;
 
         if (renderState.onGround) {
             float hopHeight = 8f;
@@ -77,22 +82,26 @@ public class SCP1507Model extends EntityModel<SCP1507RenderState> {
 
         if (renderState.awakenTime > 0) {
             float maxYRot = 0.9f;
-            float length = 40f;
-            float turnDuration = 6f;
+            float length = 40.0f;
+            float turnDuration = 6.0f;
 
-            float t = renderState.ageInTicks % length;
-            float half = length / 2f;
-            float localT = t % half;
-            boolean turningRight = (t < half);
+            float t = (renderState.animationOffset + renderState.ageInTicks) % length;
+            float half = length / 2.0f;
 
-            float targetYRot = turningRight ? maxYRot : -maxYRot;
-            float prevYRot = turningRight ? -maxYRot : maxYRot;
-            float progress = Mth.clamp(localT / turnDuration, 0f, 1f);
-            float eased = progress < 0.5f ?  2 * progress * progress : (float) (1 - Math.pow(-2 * progress + 2, 2) / 2);
+            float progress = Mth.clamp(t % half / turnDuration, 0.0f, 1.0f);
+            float eased = progress < 0.5f
+                    ?  2 * progress * progress
+                    : (float) (1 - Math.pow(-2 * progress + 2, 2) / 2);
 
-            root().yRot = Mth.lerp(eased, prevYRot, targetYRot);
+            float dir = t < half ? 1.0f : -1.0f;
+            float targetYRot = dir * maxYRot;
+            float prevYRot = -dir * maxYRot;
+            float turnRot = Mth.lerp(eased, prevYRot, targetYRot);
+
+            float fadeIn = Mth.clamp((SCP1507.AWAKEN_DURATION - renderState.awakenTime) / FADE_DURATION, 0.0f, 1.0f);
+            float fadeOut = Mth.clamp(renderState.awakenTime / FADE_DURATION, 0.0f, 1.0f);
+            float blend = fadeIn * fadeOut;
+            root().yRot = Mth.lerp(blend, 0, turnRot);
         }
-
     }
-
 }

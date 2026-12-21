@@ -21,6 +21,7 @@ import com.site21.bittermelon.init.neoforge.BitterItems;
 import com.site21.bittermelon.init.neoforge.BitterMemoryTypes;
 import com.site21.bittermelon.init.neoforge.BitterParticles;
 import it.unimi.dsi.fastutil.objects.ObjectIntPair;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -41,6 +42,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
@@ -74,11 +76,15 @@ import java.util.Objects;
 import static net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH;
 
 public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP1507> {
+    public static final int AWAKEN_DURATION = 120;
+    public static final int FADE_DURATION = 5;
     private static final EntityDataAccessor<Integer> ATTACK_TIME = SynchedEntityData.defineId(SCP1507.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> AWAKEN_TIME = SynchedEntityData.defineId(SCP1507.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> AWAKEN_START = SynchedEntityData.defineId(SCP1507.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> LEFT_LEG_ATTACHED = SynchedEntityData.defineId(SCP1507.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> RIGHT_LEG_ATTACHED = SynchedEntityData.defineId(SCP1507.class, EntityDataSerializers.BOOLEAN);
     private Opinions opinions;
+    public final int animationOffset = random.nextInt(0, 30);
+    public int awakenTime;
 
     public SCP1507(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
@@ -217,14 +223,13 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     @Override
     public void aiStep() {
         super.aiStep();
+        if (level().isClientSide() && awakenTime > 0) {
+            awakenTime--;
+        }
+
         int currentAttackTime = getAttackTime();
         if (currentAttackTime > 0) {
             entityData.set(ATTACK_TIME, currentAttackTime - 1);
-        }
-
-        int currentAwakenTime = getAwakenTime();
-        if (currentAwakenTime > 0) {
-            entityData.set(AWAKEN_TIME, currentAwakenTime - 1);
         }
     }
 
@@ -232,9 +237,20 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ATTACK_TIME, 0);
-        builder.define(AWAKEN_TIME, 0);
+        builder.define(AWAKEN_START, 0L);
         builder.define(LEFT_LEG_ATTACHED, true);
         builder.define(RIGHT_LEG_ATTACHED, true);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (accessor == AWAKEN_START && level().isClientSide()) {
+            long awakenStart = getAwakenStart();
+            awakenTime = awakenStart > 0
+                    ? Math.toIntExact(AWAKEN_DURATION - (level().getGameTime() - getAwakenStart()))
+                    : Math.min(awakenTime, FADE_DURATION);
+        }
     }
 
     public int getAttackTime() {
@@ -245,12 +261,16 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
         entity.entityData.set(ATTACK_TIME, 20);
     }
 
-    public int getAwakenTime() {
-        return entityData.get(AWAKEN_TIME);
+    public long getAwakenStart() {
+        return entityData.get(AWAKEN_START);
     }
 
-    public void resetAwakenTime() {
-        entityData.set(AWAKEN_TIME, 120);
+    public void resetAwakenStart() {
+        entityData.set(AWAKEN_START, level().getGameTime());
+    }
+
+    public void clearAwakenStart() {
+        entityData.set(AWAKEN_START, 0L);
     }
 
     @Override
@@ -374,6 +394,17 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     }
 
     @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (super.hurtServer(level, source, damage)) {
+            if (source.getDirectEntity() != null && !StumbleHandler.isStumbled(this) && getRandom().nextFloat() < 0.1f) {
+                StumbleHandler.stumble(this, 200, source.getDirectEntity().getLookAngle());
+            }
+            return true;
+        }
+        return false;
+    }
+
+    @Override
     protected boolean considersEntityAsAlly(Entity other) {
         return opinions.get(OpinionSubject.of(other.getType())).respect() > 0.5f || super.considersEntityAsAlly(other);
     }
@@ -386,6 +417,16 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     @Override
     protected @Nullable SoundEvent getDeathSound() {
         return SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR;
+    }
+
+    @Override
+    protected void playStepSound(@NotNull BlockPos pos, @NotNull BlockState state) {
+        if (getRandom().nextFloat() < 0.5f) playSound(SoundEvents.CHICKEN_STEP.value(), 0.1f, 1.0f);
+    }
+
+    @Override
+    protected float nextStep() {
+        return moveDist + 0.4f;
     }
 
     @Override

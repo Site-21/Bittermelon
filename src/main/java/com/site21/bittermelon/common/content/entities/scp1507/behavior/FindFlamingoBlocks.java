@@ -53,7 +53,7 @@ public class FindFlamingoBlocks extends ExtendedBehaviour<SCP1507> {
     }
 
     private void setTarget(SCP1507 entity, BlockPos pos) {
-        BrainUtil.setMemory(entity, BitterMemoryTypes.AWAKEN_TARGET.get(), pos);
+        BrainUtil.setForgettableMemory(entity, BitterMemoryTypes.AWAKEN_TARGET.get(), pos, 1200);
         BrainUtil.setMemory(entity, MemoryModuleType.WALK_TARGET, new WalkTarget(pos, 1, 3));
         BrainUtil.setMemory(entity, MemoryModuleType.LOOK_TARGET, new BlockPosTracker(pos));
     }

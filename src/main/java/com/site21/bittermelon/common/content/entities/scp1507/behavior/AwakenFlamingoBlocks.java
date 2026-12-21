@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.behavior.declarative.MemoryCondition;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
@@ -38,18 +39,36 @@ public class AwakenFlamingoBlocks extends DelayedBehaviour<SCP1507> {
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, SCP1507 entity) {
         pos = BrainUtil.getMemory(entity, BitterMemoryTypes.AWAKEN_TARGET.get());
-        return level.getBlockState(pos).is(BitterBlocks.PLASTIC_FLAMINGO) && entity.distanceToSqr(Vec3.atCenterOf(pos)) <= 10;
+        if (pos == null || !level.getBlockState(pos).is(BitterBlocks.PLASTIC_FLAMINGO)) {
+            BrainUtil.clearMemory(entity, BitterMemoryTypes.AWAKEN_TARGET.get());
+            entity.clearAwakenStart();
+            return false;
+        }
+
+        if (entity.distanceToSqr(Vec3.atCenterOf(pos)) > 10) {
+            if (BrainUtil.hasMemory(entity, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)) {
+                BrainUtil.clearMemory(entity, MemoryModuleType.WALK_TARGET);
+                BrainUtil.clearMemory(entity, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+                BrainUtil.clearMemory(entity, BitterMemoryTypes.AWAKEN_TARGET.get());
+            } else if (!BrainUtil.hasMemory(entity, MemoryModuleType.WALK_TARGET)) {
+                BrainUtil.setMemory(entity, MemoryModuleType.WALK_TARGET, new WalkTarget(pos, 1, 1));
+            }
+            entity.clearAwakenStart();
+            return false;
+        }
+
+        return true;
     }
 
     @Override
     protected void start(SCP1507 entity) {
-        entity.resetAwakenTime();
+        entity.resetAwakenStart();
     }
 
     @Override
     protected void tick(SCP1507 entity) {
         if (entity.getRandom().nextFloat() < 0.05f) {
-            entity.playSound(FLAMINGO_HONK.value(), 0.6f, entity.getRandom().nextFloat() * 0.2f + 0.8f);
+            entity.playSound(FLAMINGO_HONK.value(), 0.2f, entity.getRandom().nextFloat() * 0.2f + 0.8f);
         }
     }
 
@@ -58,11 +77,13 @@ public class AwakenFlamingoBlocks extends DelayedBehaviour<SCP1507> {
         if (!entity.level().getBlockState(pos).is(BitterBlocks.PLASTIC_FLAMINGO)) return;
 
         if (entity.level() instanceof ServerLevel level) {
-            float rotation = level.getBlockState(pos).getValue(BlockStateProperties.ROTATION_16) * -22.5f;
+            float rotation = level.getBlockState(pos).getValue(BlockStateProperties.ROTATION_16) * 22.5f + 180.0f;
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            SCP1507 summoned = BitterEntities.SCP_1507.get().spawn(level, pos, EntitySpawnReason.MOB_SUMMONED);
-            assert summoned != null;
-            summoned.setYRot(rotation);
+            BitterEntities.SCP_1507.get().spawn(level, e -> {
+                e.setYRot(rotation);
+                e.setYBodyRot(rotation);
+                e.setYHeadRot(rotation);
+            }, pos, EntitySpawnReason.MOB_SUMMONED, false, false);
         }
     }
 }
