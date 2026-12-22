@@ -2,8 +2,6 @@ package com.site21.bittermelon.common.content.entities.scp548;
 
 import com.site21.bittermelon.common.content.entities.scp548.behavior.FindOrMakeBurrow;
 import com.site21.bittermelon.common.systems.ai.base.BitterMob;
-import com.site21.bittermelon.common.systems.ai.base.Need;
-import com.site21.bittermelon.common.systems.ai.base.NeedInstance;
 import com.site21.bittermelon.common.systems.character.Character;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,7 +27,6 @@ import net.tslat.smartbrainlib.api.core.sensor.vanilla.NearbyLivingEntitySensor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Map;
 
 public class SCP548 extends BitterMob<SCP548> {
     public SCP548(EntityType<? extends PathfinderMob> entityType, Level level) {
@@ -43,11 +40,6 @@ public class SCP548 extends BitterMob<SCP548> {
     @Override
     protected Character initializeCharacter() {
         return new Character(uuid, "SCP-548");
-    }
-
-    @Override
-    protected Map<Need, NeedInstance> initializeNeeds() {
-        return Map.of();
     }
 
     @Override

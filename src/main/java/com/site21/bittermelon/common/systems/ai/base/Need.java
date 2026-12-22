@@ -1,20 +1,25 @@
 package com.site21.bittermelon.common.systems.ai.base;
 
-public enum Need {
+import com.mojang.serialization.Codec;
+import net.minecraft.util.StringRepresentable;
+import org.jetbrains.annotations.NotNull;
+
+public enum Need implements StringRepresentable {
     SOCIALIZATION,
     PROCREATION,
-    REST,
     STRESS,
     HUNGER,
     THIRST,
-    DEFECATION,
     MOVEMENT,
     HYGIENE,
-    RELAXATION,
     RECREATION,
     ANGER,
-    BLOODLUST,
-    SUNLIGHT,
-    NUTRIENTS,
-    BLADDER
+    BLOODLUST;
+
+    public static final Codec<Need> CODEC = StringRepresentable.fromEnum(Need::values);
+
+    @Override
+    public @NotNull String getSerializedName() {
+        return name();
+    }
 }

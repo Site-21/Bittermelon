@@ -1,8 +1,6 @@
 package com.site21.bittermelon.common.content.entities.scp131;
 
 import com.site21.bittermelon.common.systems.ai.base.BitterMob;
-import com.site21.bittermelon.common.systems.ai.base.Need;
-import com.site21.bittermelon.common.systems.ai.base.NeedInstance;
 import com.site21.bittermelon.common.systems.character.Character;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -31,7 +29,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Map;
 
 public class SCP131 extends BitterMob<SCP131> {
     public static final int MAX_VARIANTS = 2;
@@ -41,11 +38,6 @@ public class SCP131 extends BitterMob<SCP131> {
 
     public SCP131(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
-    }
-
-    @Override
-    protected Map<Need, NeedInstance> initializeNeeds() {
-        return Map.of();
     }
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {

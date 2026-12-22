@@ -3,15 +3,12 @@ package com.site21.bittermelon.common.content.entities.scp939;
 import com.site21.bittermelon.common.content.entities.scp939.behavior.*;
 import com.site21.bittermelon.common.content.entities.scp939.lure.LureSystem;
 import com.site21.bittermelon.common.systems.ai.base.BitterMob;
-import com.site21.bittermelon.common.systems.ai.base.Need;
-import com.site21.bittermelon.common.systems.ai.base.NeedInstance;
 import com.site21.bittermelon.common.systems.ai.behavior.attack.Pull;
 import com.site21.bittermelon.common.systems.ai.behavior.attack.YankItem;
 import com.site21.bittermelon.common.systems.ai.sensors.VisionConeSensor;
 import com.site21.bittermelon.common.systems.ai.vibration.BitterAngerManagement;
 import com.site21.bittermelon.common.systems.ai.vibration.BitterVibrationListener;
 import com.site21.bittermelon.common.systems.character.Character;
-import com.site21.bittermelon.common.systems.ragdoll.RagdollUtil;
 import com.site21.bittermelon.common.systems.stumble.StumbleHandler;
 import com.site21.bittermelon.init.neoforge.BitterActivity;
 import com.site21.bittermelon.init.neoforge.BitterDataSerializers;
@@ -59,7 +56,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
@@ -100,11 +96,6 @@ public class SCP939 extends BitterMob<SCP939> {
                 .add(Attributes.ATTACK_KNOCKBACK, 1.5)
                 .add(Attributes.ATTACK_DAMAGE, 30.0)
                 .add(Attributes.FOLLOW_RANGE, 128.0);
-    }
-
-    @Override
-    protected Map<Need, NeedInstance> initializeNeeds() {
-        return Map.of();
     }
 
     @Override

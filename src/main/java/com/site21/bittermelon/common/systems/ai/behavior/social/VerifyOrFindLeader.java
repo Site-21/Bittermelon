@@ -1,4 +1,4 @@
-package com.site21.bittermelon.common.systems.ai.behavior.herd;
+package com.site21.bittermelon.common.systems.ai.behavior.social;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;

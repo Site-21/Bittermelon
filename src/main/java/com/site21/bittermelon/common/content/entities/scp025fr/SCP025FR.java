@@ -1,8 +1,6 @@
 package com.site21.bittermelon.common.content.entities.scp025fr;
 
 import com.site21.bittermelon.common.systems.ai.base.BitterMob;
-import com.site21.bittermelon.common.systems.ai.base.Need;
-import com.site21.bittermelon.common.systems.ai.base.NeedInstance;
 import com.site21.bittermelon.common.systems.character.Character;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -28,7 +26,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Map;
 
 public class SCP025FR extends BitterMob<SCP025FR> {
     private final SCP025FRPart[] parts;
@@ -105,11 +102,6 @@ public class SCP025FR extends BitterMob<SCP025FR> {
     @Override
     protected Character initializeCharacter() {
         return new Character(getUUID(), "SCP-025");
-    }
-
-    @Override
-    protected Map<Need, NeedInstance> initializeNeeds() {
-        return Map.of();
     }
 
     @Override

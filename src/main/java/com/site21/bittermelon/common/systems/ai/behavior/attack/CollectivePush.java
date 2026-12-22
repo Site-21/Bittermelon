@@ -5,6 +5,7 @@ import com.site21.bittermelon.common.systems.stumble.StumbleHandler;
 import com.site21.bittermelon.init.neoforge.BitterMemoryTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.declarative.MemoryCondition;
@@ -137,7 +138,7 @@ public class CollectivePush<E extends Mob> extends AnimatableMeleeAttack<E> {
 
     private void applyMemoriesAndLeap(@NotNull E entity) {
         BrainUtil.setForgettableMemory(entity, MemoryModuleType.ATTACK_COOLING_DOWN, true, attackInterval.applyAsInt(entity, target));
-        BrainUtil.setForgettableMemory(entity, BitterMemoryTypes.COLLECTIVE_PUSH_COOLDOWN.get(),  true, pushIntervalSupplier.applyAsInt(entity));
+        BrainUtil.setForgettableMemory(entity, BitterMemoryTypes.COLLECTIVE_PUSH_COOLDOWN.get(), Unit.INSTANCE, pushIntervalSupplier.applyAsInt(entity));
         LeapUtil.leap(entity, target.position(), jumpStrength.apply(entity, target),
                 verticalJumpStrength.apply(entity, target), moveSpeedContribution.apply(entity, target));
     }

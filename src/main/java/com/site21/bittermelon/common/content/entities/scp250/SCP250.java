@@ -1,8 +1,6 @@
 package com.site21.bittermelon.common.content.entities.scp250;
 
 import com.site21.bittermelon.common.systems.ai.base.BitterMob;
-import com.site21.bittermelon.common.systems.ai.base.Need;
-import com.site21.bittermelon.common.systems.ai.base.NeedInstance;
 import com.site21.bittermelon.common.systems.character.Character;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -23,7 +21,6 @@ import net.tslat.smartbrainlib.api.core.sensor.vanilla.NearbyPlayersSensor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Map;
 
 public class SCP250 extends BitterMob<SCP250> {
     public SCP250(EntityType<? extends PathfinderMob> entityType, Level level) {
@@ -37,11 +34,6 @@ public class SCP250 extends BitterMob<SCP250> {
     @Override
     protected Character initializeCharacter() {
         return new Character(uuid, "SCP-250");
-    }
-
-    @Override
-    protected Map<Need, NeedInstance> initializeNeeds() {
-        return Map.of();
     }
 
     @Override

@@ -1,8 +1,6 @@
 package com.site21.bittermelon.common.content.entities.mimicplayer;
 
 import com.site21.bittermelon.common.systems.ai.base.BitterMob;
-import com.site21.bittermelon.common.systems.ai.base.Need;
-import com.site21.bittermelon.common.systems.ai.base.NeedInstance;
 import com.site21.bittermelon.common.systems.character.Character;
 import com.site21.bittermelon.common.systems.character.CharacterManager;
 import com.site21.bittermelon.init.neoforge.BitterDataSerializers;
@@ -41,7 +39,6 @@ import net.tslat.smartbrainlib.api.core.sensor.vanilla.NearbyLivingEntitySensor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import static com.site21.bittermelon.init.neoforge.BitterAttachmentTypes.ENRAGED;
@@ -64,11 +61,6 @@ public class Mimic extends BitterMob<Mimic> {
             return new Character(uuid, "Mimic");
         }
         return CharacterManager.get(level()).getActiveCharacter(player);
-    }
-
-    @Override
-    protected Map<Need, NeedInstance> initializeNeeds() {
-        return Map.of();
     }
 
     public Mimic(Level level, Player player) {

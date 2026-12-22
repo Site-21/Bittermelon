@@ -2,14 +2,12 @@ package com.site21.bittermelon.init.neoforge;
 
 import com.mojang.serialization.Codec;
 import com.site21.bittermelon.Bittermelon;
-import com.site21.bittermelon.common.content.blocks.fluid.FluidBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.schedule.Activity;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -21,20 +19,14 @@ import java.util.UUID;
 public class BitterMemoryTypes {
     public static final DeferredRegister<MemoryModuleType<?>> MEMORY_MODULE_TYPES = DeferredRegister.create(BuiltInRegistries.MEMORY_MODULE_TYPE, Bittermelon.MOD_ID);
 
-    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<LivingEntity>> SOCIALIZE_TARGET = MEMORY_MODULE_TYPES.register("socialize_target",
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<LivingEntity>> INTERACTION_TARGET = MEMORY_MODULE_TYPES.register("interaction_target",
             () -> new MemoryModuleType<>(Optional.empty()));
 
-    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<List<Activity>>> EXCLUDED_ACTIVITIES = MEMORY_MODULE_TYPES.register("excluded_activities",
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Map<UUID, Integer>>> INTERACTION_COUNT = MEMORY_MODULE_TYPES.register("interaction_count",
             () -> new MemoryModuleType<>(Optional.empty()));
 
-    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Boolean>> HAS_MENTAL_BREAK = MEMORY_MODULE_TYPES.register("has_mental_break",
-            () -> new MemoryModuleType<>(Optional.of(Codec.BOOL)));
-
-    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<List<ItemEntity>>> NEARBY_EDIBLE_ITEMS = MEMORY_MODULE_TYPES.register("nearby_edible_items",
-            () -> new MemoryModuleType<>(Optional.empty()));
-
-    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<List<FluidBlockEntity>>> NEARBY_DRINKABLE_FLUIDS = MEMORY_MODULE_TYPES.register("nearby_drinkable_fluids",
-            () -> new MemoryModuleType<>(Optional.empty()));
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Unit>> MENTAL_BREAK = MEMORY_MODULE_TYPES.register("mental_break",
+            () -> new MemoryModuleType<>(Optional.of(Unit.CODEC)));
 
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Player>> SCARE_TARGET = MEMORY_MODULE_TYPES.register("scare_target",
             () -> new MemoryModuleType<>(Optional.empty()));
@@ -45,8 +37,8 @@ public class BitterMemoryTypes {
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Map<UUID, Integer>>> TIMES_TARGET_SCARED = MEMORY_MODULE_TYPES.register("times_target_scared",
             () -> new MemoryModuleType<>(Optional.empty()));
 
-    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Boolean>> COLLECTIVE_PUSH_COOLDOWN = MEMORY_MODULE_TYPES.register("collective_push_cooldown",
-            () -> new MemoryModuleType<>(Optional.empty()));
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Unit>> COLLECTIVE_PUSH_COOLDOWN = MEMORY_MODULE_TYPES.register("collective_push_cooldown",
+            () -> new MemoryModuleType<>(Optional.of(Unit.CODEC)));
 
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Boolean>> ACTIVE = MEMORY_MODULE_TYPES.register("active",
             () -> new MemoryModuleType<>(Optional.of(Codec.BOOL)));

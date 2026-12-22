@@ -3,6 +3,7 @@ package com.site21.bittermelon.init.neoforge;
 import com.mojang.serialization.Codec;
 import com.site21.bittermelon.Bittermelon;
 import com.site21.bittermelon.common.content.items.scps.scp377.FortuneInstance;
+import com.site21.bittermelon.common.systems.ai.base.Needs;
 import com.site21.bittermelon.common.systems.atmosphere.data.AtmosChunkGrid;
 import com.site21.bittermelon.common.systems.blockdamage.BlockDamageData;
 import com.site21.bittermelon.common.systems.cable.CableChunk;
@@ -135,6 +136,12 @@ public class BitterAttachmentTypes {
             "cables", () -> AttachmentType.builder(CableChunk::new)
                     .serialize(CableChunk.CODEC.fieldOf("cables"))
                     .sync(CableChunk.SYNC_HANDLER)
+                    .build()
+    );
+
+    public static final Supplier<AttachmentType<Needs>> NEEDS = ATTACHMENT_TYPES.register(
+            "needs", () -> AttachmentType.builder(_ -> new Needs())
+                    .serialize(Needs.CODEC.fieldOf("needs"))
                     .build()
     );
 }

@@ -5,12 +5,13 @@ import com.site21.bittermelon.common.content.entities.scp1507.behavior.Deactivat
 import com.site21.bittermelon.common.content.entities.scp1507.behavior.FindFlamingoBlocks;
 import com.site21.bittermelon.common.content.entities.scp1507.behavior.TryToBecomeActive;
 import com.site21.bittermelon.common.systems.ai.base.BitterMob;
-import com.site21.bittermelon.common.systems.ai.base.Need;
-import com.site21.bittermelon.common.systems.ai.base.NeedInstance;
+import com.site21.bittermelon.common.systems.ai.base.OpinionSubject;
+import com.site21.bittermelon.common.systems.ai.base.Opinions;
 import com.site21.bittermelon.common.systems.ai.behavior.attack.CollectivePush;
 import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.InvalidateBreakTarget;
 import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.LeapAndHurtBlock;
-import com.site21.bittermelon.common.systems.ai.behavior.herd.VerifyOrFindLeader;
+import com.site21.bittermelon.common.systems.ai.behavior.social.GenericInteraction;
+import com.site21.bittermelon.common.systems.ai.behavior.social.VerifyOrFindLeader;
 import com.site21.bittermelon.common.systems.ai.behavior.target.BitterInvalidateAttackTarget;
 import com.site21.bittermelon.common.systems.character.Character;
 import com.site21.bittermelon.common.systems.stumble.StumbleHandler;
@@ -67,7 +68,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 import static net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH;
@@ -91,14 +91,6 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     @Override
     protected Character initializeCharacter() {
         return new Character(uuid, "SCP-1507-" + getRandom().nextInt(1, 24));
-    }
-
-    @Override
-    protected Map<Need, NeedInstance> initializeNeeds() {
-        return Map.of(
-                Need.SOCIALIZATION, new NeedInstance(0.001f, value -> Math.pow(value, 1.2), BitterActivity.SOCIALIZE.get()),
-                Need.ANGER, new NeedInstance(0f, value -> Math.pow(value, 2.0), Activity.FIGHT)
-        );
     }
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
@@ -166,7 +158,9 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
                 ),
                 new FindFlamingoBlocks()
                         .cooldownFor(100, 200)
-                        .startCondition(SCP1507::isActive)
+                        .startCondition(SCP1507::isActive),
+                new GenericInteraction<>()
+                        .cooldownFor(600, 1200)
         );
     }
 

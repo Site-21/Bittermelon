@@ -2,10 +2,8 @@ package com.site21.bittermelon.common.content.entities.chicken;
 
 import com.site21.bittermelon.common.systems.ai.base.BitterMob;
 import com.site21.bittermelon.common.systems.ai.base.Need;
-import com.site21.bittermelon.common.systems.ai.base.NeedInstance;
 import com.site21.bittermelon.common.systems.character.Character;
 import com.site21.bittermelon.common.systems.combat.AttackTemplate;
-import com.site21.bittermelon.init.neoforge.BitterActivity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -31,7 +29,6 @@ import net.tslat.smartbrainlib.api.core.sensor.vanilla.NearbyLivingEntitySensor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -51,24 +48,6 @@ public class Chicken extends BitterMob<Chicken> {
     protected Character initializeCharacter() {
         // TODO: Procgen descriptions
         return new Character(this.uuid, "Chicken");
-    }
-
-    @Override
-    protected Map<Need, NeedInstance> initializeNeeds() {
-        HashMap<Need, NeedInstance> statConfigs = new HashMap<>();
-        statConfigs.put(Need.SOCIALIZATION, new NeedInstance(0.001f, value -> Math.pow(value, 1.5), BitterActivity.SOCIALIZE.get()));
-        statConfigs.put(Need.PROCREATION, new NeedInstance(0.0001f, value -> (double) value, BitterActivity.PROCREATE.get()));
-        statConfigs.put(Need.REST, new NeedInstance(0f, value -> Math.pow(value, 0.2), Activity.REST));
-        statConfigs.put(Need.STRESS, new NeedInstance(-0.0005f, value -> (double) value, BitterActivity.MENTAL_BREAK.get()));
-        statConfigs.put(Need.HUNGER, new NeedInstance(0.002f, value -> Math.pow(value, 2), BitterActivity.EAT.get()));
-        statConfigs.put(Need.THIRST, new NeedInstance(0.003f, value -> Math.pow(value, 2), BitterActivity.DRINK.get()));
-        statConfigs.put(Need.DEFECATION, new NeedInstance(0.001f, value -> (double) value, BitterActivity.DEFECATE.get()));
-        statConfigs.put(Need.MOVEMENT, new NeedInstance(0.001f, value -> Math.pow(value, 1.2), BitterActivity.EXPLORE.get()));
-        statConfigs.put(Need.HYGIENE, new NeedInstance(0.001f, value -> Math.pow(value, 1.3), BitterActivity.GROOM.get()));
-        statConfigs.put(Need.RELAXATION, new NeedInstance(0.001f, value -> Math.pow(value, 1.3), BitterActivity.RELAX.get()));
-        statConfigs.put(Need.RECREATION, new NeedInstance(0.001f, value -> Math.pow(getMood(), 1.3), BitterActivity.PLAY.get()));
-        statConfigs.put(Need.ANGER, new NeedInstance(0f, value -> Math.pow(value, 1.8), Activity.FIGHT));
-        return statConfigs;
     }
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {

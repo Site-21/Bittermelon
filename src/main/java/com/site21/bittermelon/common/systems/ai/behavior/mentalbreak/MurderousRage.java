@@ -1,6 +1,5 @@
 package com.site21.bittermelon.common.systems.ai.behavior.mentalbreak;
 
-import com.site21.bittermelon.common.systems.ai.base.NeedsUser;
 import com.site21.bittermelon.init.neoforge.BitterMemoryTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,9 +12,9 @@ import net.tslat.smartbrainlib.util.BrainUtil;
 import java.util.Optional;
 import java.util.Set;
 
-public class MurderousRage<E extends LivingEntity & NeedsUser> extends MentalBreak<E> {
+public class MurderousRage<E extends LivingEntity> extends MentalBreak<E> {
     private static final MemoryTest MEMORY_REQUIREMENTS = MemoryTest.builder()
-            .noMemory(BitterMemoryTypes.HAS_MENTAL_BREAK.get())
+            .noMemory(BitterMemoryTypes.MENTAL_BREAK.get())
             .hasMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .noMemory(MemoryModuleType.ATTACK_TARGET);
     private final boolean sameTypeOnly;
