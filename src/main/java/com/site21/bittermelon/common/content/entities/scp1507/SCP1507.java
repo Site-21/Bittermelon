@@ -1,15 +1,13 @@
 package com.site21.bittermelon.common.content.entities.scp1507;
 
 import com.site21.bittermelon.common.content.entities.scp1507.behavior.AwakenFlamingoBlocks;
+import com.site21.bittermelon.common.content.entities.scp1507.behavior.DeactivateNearPlayers;
 import com.site21.bittermelon.common.content.entities.scp1507.behavior.FindFlamingoBlocks;
-import com.site21.bittermelon.common.content.entities.scp1507.behavior.StopMovingWhenLookedAt;
 import com.site21.bittermelon.common.content.entities.scp1507.behavior.TryToBecomeActive;
 import com.site21.bittermelon.common.systems.ai.base.BitterMob;
 import com.site21.bittermelon.common.systems.ai.base.Need;
 import com.site21.bittermelon.common.systems.ai.base.NeedInstance;
 import com.site21.bittermelon.common.systems.ai.behavior.attack.CollectivePush;
-import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.FindBlockingBlock;
-import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.FindRandomBreakTarget;
 import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.InvalidateBreakTarget;
 import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.LeapAndHurtBlock;
 import com.site21.bittermelon.common.systems.ai.behavior.herd.VerifyOrFindLeader;
@@ -54,7 +52,6 @@ import net.tslat.smartbrainlib.api.core.behaviour.custom.attack.AnimatableMeleeA
 import net.tslat.smartbrainlib.api.core.behaviour.custom.attack.LeapAtTarget;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.look.LookAtTarget;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.misc.Idle;
-import net.tslat.smartbrainlib.api.core.behaviour.custom.misc.ReactToUnreachableTarget;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.move.FollowEntity;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.move.MoveToWalkTarget;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.path.SetRandomWalkTarget;
@@ -130,13 +127,11 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
         return new Activity[]{Activity.FIGHT, BitterActivity.AWAKEN.get(), Activity.IDLE};
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
     @Override
     public ActivityBuilder<? extends SCP1507> getActivityGroupFor(Activity activity) {
-        ActivityBuilder<? extends SCP1507> builder = ActivityBuilder.create(activity);
+        ActivityBuilder<SCP1507> builder = ActivityBuilder.create(activity);
         if (activity.equals(BitterActivity.AWAKEN.get())) {
-            builder.behaviours((List) getAwakenBehaviours(this))
-                    .requireAndClearMemoriesOnUse(BitterMemoryTypes.AWAKEN_TARGET.get());
+            builder.behaviours(new AwakenFlamingoBlocks()).requireAndClearMemoriesOnUse(BitterMemoryTypes.AWAKEN_TARGET.get());
         }
         return builder;
     }
@@ -147,15 +142,11 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
                 new LookAtTarget<>(),
                 new MoveToWalkTarget<>(),
                 new InvalidateBreakTarget<>(),
-                new ReactToUnreachableTarget<>()
-                        .reaction((_, _, _) -> new FindBlockingBlock<>()),
                 new LeapAndHurtBlock<SCP1507>(0)
                         .whenStarting(SCP1507::resetAttackTime)
-                        .startCondition((entity) ->
-                                BrainUtil.getMemory(entity, BitterMemoryTypes.BREAK_TARGET.get()).distSqr(entity.getOnPos()) <= 4),
+                        .startCondition(SCP1507::isNearBreakTarget),
                 new TargetOrRetaliate<>()
-                        .canRetaliateAgainst(target -> !(target instanceof SCP1507)
-                                && opinions.get(OpinionSubject.of(target.getType())).respect() < 0.5f)
+                        .canRetaliateAgainst(this::canRetaliateAgainst)
                         .alertAlliesIf((_, _) -> true)
         );
     }
@@ -166,21 +157,24 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
                 new VerifyOrFindLeader<>(),
                 new TryToBecomeActive()
                         .cooldownFor(600, 1200),
-                new StopMovingWhenLookedAt(),
-                new FindRandomBreakTarget<>()
-                        .cooldownFor(60, 120),
+                new DeactivateNearPlayers(),
+//                new FindRandomBreakTarget<>()
+//                        .cooldownFor(60, 120),
                 new OneRandomBehaviour<>(
-                        new FirstApplicableBehaviour<>(
-                                new FollowEntity<>((entity, target) ->
-                                        Objects.equals(BrainUtil.getMemory(entity, BitterMemoryTypes.LEADER.get()), target))
-                                        .startFollowingAfter((entity, _) -> getFollowDistance(entity)),
-                                new SetRandomWalkTarget<>()
-                                        .startCondition((SCP1507::isActive))
-                        ),
+                        followLeaderOrWander(),
                         new Idle<>().runFor(entity -> entity.getRandom().nextInt(30, 60))
                 ),
                 new FindFlamingoBlocks()
                         .cooldownFor(100, 200)
+                        .startCondition(SCP1507::isActive)
+        );
+    }
+
+    private static FirstApplicableBehaviour<SCP1507> followLeaderOrWander() {
+        return new FirstApplicableBehaviour<>(
+                new FollowEntity<>(SCP1507::isLeader)
+                        .startFollowingAfter((entity, _) -> getFollowDistance(entity)),
+                new SetRandomWalkTarget<>()
                         .startCondition(SCP1507::isActive)
         );
     }
@@ -191,32 +185,24 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
                 new BitterInvalidateAttackTarget<>(),
                 new SetWalkTargetToAttackTarget<>(),
                 new OneRandomBehaviour<>(
-                        ObjectIntPair.of(
-                                new FirstApplicableBehaviour<>(
-                                        new AnimatableMeleeAttack<SCP1507>(5)
-                                                .whenStarting(SCP1507::resetAttackTime)
-                                                .whenStopping(SCP1507::attemptEmbedLeg),
-                                        new LeapAtTarget<SCP1507>(10)
-                                                .whenStarting(SCP1507::resetAttackTime)
-                                                .whenStopping(SCP1507::attemptEmbedLeg)
-                                                .jumpStrength(1.2f)
-                                                .startCondition((entity) -> entity.distanceToSqr(Objects.requireNonNull(BrainUtil.getTargetOfEntity(entity))) > 2.0)
-                                ),
-                                10
-                        ),
-                        ObjectIntPair.of(
-                                new CollectivePush<>(10, 5.0, 0),
-                                1
-                        )
+                        ObjectIntPair.of(meleeOrLeap(), 10),
+                        ObjectIntPair.of(new CollectivePush<>(10, 5.0, 0), 1)
                 )
                         .whenStopping(SCP1507::setActive)
                         .startCondition(StumbleHandler::canMove)
         );
     }
 
-    public List<? extends BehaviorControl<?>> getAwakenBehaviours(SCP1507 ignoredOwner) {
-        return List.of(
-                new AwakenFlamingoBlocks()
+    private static FirstApplicableBehaviour<SCP1507> meleeOrLeap() {
+        return new FirstApplicableBehaviour<>(
+                new AnimatableMeleeAttack<SCP1507>(5)
+                        .whenStarting(SCP1507::resetAttackTime)
+                        .whenStopping(SCP1507::attemptEmbedLeg),
+                new LeapAtTarget<SCP1507>(10)
+                        .whenStarting(SCP1507::resetAttackTime)
+                        .whenStopping(SCP1507::attemptEmbedLeg)
+                        .jumpStrength(1.2f)
+                        .startCondition(SCP1507::isFarFromTarget)
         );
     }
 
@@ -305,6 +291,34 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
 
     private static float getFollowDistance(LivingEntity entity) {
         return isActive(entity) ? 4.0f : (float) entity.getAttributeValue(Attributes.FOLLOW_RANGE) / 1.5f;
+    }
+
+    private static boolean isLeader(LivingEntity entity, LivingEntity target) {
+        LivingEntity leader = BrainUtil.getMemory(entity, BitterMemoryTypes.LEADER.get());
+        if (leader == null) return false;
+
+        if (target.equals(leader)) {
+            if (!target.isAlive()) {
+                BrainUtil.clearMemory(entity, BitterMemoryTypes.LEADER.get());
+                return false;
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private boolean isNearBreakTarget() {
+        return BrainUtil.getMemory(this, BitterMemoryTypes.BREAK_TARGET.get()).distSqr(getOnPos()) <= 4;
+    }
+
+    private boolean canRetaliateAgainst(LivingEntity target) {
+        return !(target instanceof SCP1507) && opinions.get(OpinionSubject.of(target.getType())).respect() < 0.5f;
+    }
+
+    private boolean isFarFromTarget() {
+        return distanceToSqr(Objects.requireNonNull(BrainUtil.getTargetOfEntity(this))) > 2.0;
     }
 
     public static boolean isActive(LivingEntity entity) {
@@ -453,7 +467,7 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
         super.addAdditionalSaveData(output);
         output.putBoolean("LeftLegAttached", isLeftLegAttached());
         output.putBoolean("RightLegAttached", isRightLegAttached());
-        output.store("opinions", Opinions.CODEC, opinions);
+        output.store("Opinions", Opinions.CODEC, opinions);
     }
 
     @Override
@@ -461,6 +475,6 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
         super.readAdditionalSaveData(input);
         setLeftLegAttached(input.getBooleanOr("LeftLegAttached", true));
         setRightLegAttached(input.getBooleanOr("RightLegAttached", true));
-        opinions = input.read("opinions", Opinions.CODEC).orElse(new Opinions());
+        opinions = input.read("Opinions", Opinions.CODEC).orElse(new Opinions());
     }
 }

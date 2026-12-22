@@ -28,7 +28,7 @@ public class VerifyOrFindLeader<E extends LivingEntity> extends ExtendedBehaviou
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, E entity) {
-        return verifyLeader(entity);
+        return hasNoLeader(entity);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class VerifyOrFindLeader<E extends LivingEntity> extends ExtendedBehaviou
         // First check if any nearby allies have a leader
         for (LivingEntity ally : allies) {
             LivingEntity allyLeader = BrainUtil.getMemory(ally, LEADER.get());
-            if (allyLeader != null && verifyLeader(allyLeader)) {
+            if (allyLeader != null && hasNoLeader(allyLeader)) {
                 setLeader(entity, allyLeader);
                 return;
             }
@@ -54,7 +54,7 @@ public class VerifyOrFindLeader<E extends LivingEntity> extends ExtendedBehaviou
         }
     }
 
-    private boolean verifyLeader(LivingEntity entity) {
+    private boolean hasNoLeader(LivingEntity entity) {
         LivingEntity leader = BrainUtil.getMemory(entity, LEADER.get());
         return leader == null;
     }

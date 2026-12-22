@@ -1,5 +1,6 @@
 package com.site21.bittermelon.common.systems.ai.behavior.attack;
 
+import com.site21.bittermelon.common.systems.ai.behavior.LeapUtil;
 import com.site21.bittermelon.common.systems.stumble.StumbleHandler;
 import com.site21.bittermelon.init.neoforge.BitterMemoryTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +10,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.declarative.MemoryCondition;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.attack.AnimatableMeleeAttack;
 import net.tslat.smartbrainlib.library.object.MemoryTest;
 import net.tslat.smartbrainlib.util.BrainUtil;
@@ -138,15 +138,7 @@ public class CollectivePush<E extends Mob> extends AnimatableMeleeAttack<E> {
     private void applyMemoriesAndLeap(@NotNull E entity) {
         BrainUtil.setForgettableMemory(entity, MemoryModuleType.ATTACK_COOLING_DOWN, true, attackInterval.applyAsInt(entity, target));
         BrainUtil.setForgettableMemory(entity, BitterMemoryTypes.COLLECTIVE_PUSH_COOLDOWN.get(),  true, pushIntervalSupplier.applyAsInt(entity));
-        leapAtTarget(entity);
-    }
-
-    private void leapAtTarget(@NotNull E entity) {
-        Vec3 velocity = new Vec3(target.getX() - entity.getX(), 0, target.getZ() - entity.getZ());
-
-        if (velocity.lengthSqr() > 1.0E-7)
-            velocity = velocity.normalize().scale(jumpStrength.apply(entity, target)).add(entity.getDeltaMovement().scale(moveSpeedContribution.apply(entity, target)));
-
-        entity.setDeltaMovement(velocity.x, verticalJumpStrength.apply(entity, target), velocity.z);
+        LeapUtil.leap(entity, target.position(), jumpStrength.apply(entity, target),
+                verticalJumpStrength.apply(entity, target), moveSpeedContribution.apply(entity, target));
     }
 }

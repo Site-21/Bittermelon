@@ -8,7 +8,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.behavior.declarative.MemoryCondition;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.level.block.state.BlockState;
 import net.tslat.smartbrainlib.api.core.behaviour.base.ExtendedBehaviour;
 import net.tslat.smartbrainlib.library.object.MemoryTest;
 import net.tslat.smartbrainlib.util.BrainUtil;
@@ -82,7 +81,6 @@ public class InvalidateBreakTarget<E extends LivingEntity> extends ExtendedBehav
     }
 
     protected boolean isTargetInvalid(@NotNull E entity, @NotNull BlockPos target) {
-        BlockState state = entity.level().getBlockState(target);
         return entity.level().getBlockState(target).isAir();
     }
 

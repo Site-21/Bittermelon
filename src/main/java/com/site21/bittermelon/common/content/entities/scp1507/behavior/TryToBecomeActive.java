@@ -24,7 +24,10 @@ public class TryToBecomeActive extends ExtendedBehaviour<SCP1507> {
     @Override
     protected void start(SCP1507 entity) {
         List<LivingEntity> nearbyEntities = BrainUtil.getMemory(entity, MemoryModuleType.NEAREST_LIVING_ENTITIES);
-        if (nearbyEntities.stream().noneMatch(nearbyEntity -> nearbyEntity instanceof Player))
+        if (nearbyEntities.stream().noneMatch(nearbyEntity ->
+                nearbyEntity instanceof Player player
+                        && !player.isSpectator()
+                        && !player.isCreative()))
             SCP1507.setActive(entity);
     }
 }

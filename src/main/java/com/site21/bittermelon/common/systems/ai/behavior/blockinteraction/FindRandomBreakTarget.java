@@ -2,10 +2,12 @@ package com.site21.bittermelon.common.systems.ai.behavior.blockinteraction;
 
 import com.site21.bittermelon.init.neoforge.BitterMemoryTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.declarative.MemoryCondition;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.tslat.smartbrainlib.api.core.behaviour.base.ExtendedBehaviour;
@@ -51,14 +53,14 @@ public class FindRandomBreakTarget<E extends PathfinderMob> extends ExtendedBeha
         if (blocks.isEmpty()) return;
         int target = entity.getRandom().nextIntBetweenInclusive(0, blocks.size() - 1);
         BlockPos targetPos = blocks.get(target).getPos();
-//        BrainUtil.setMemory(entity, BitterMemoryTypes.BREAK_TARGET.get(), targetPos);
-//        BrainUtil.setMemory(entity, MemoryModuleType.WALK_TARGET, new WalkTarget(targetPos, 1, 2));
+        BrainUtil.setMemory(entity, BitterMemoryTypes.BREAK_TARGET.get(), targetPos);
+        BrainUtil.setMemory(entity, MemoryModuleType.WALK_TARGET, new WalkTarget(targetPos, 1, 2));
     }
 
     private boolean isValidBlock(@NotNull E entity, @NotNull BlockPos pos, @NotNull BlockState state) {
         return !state.canBeReplaced()
                 && pos.getY() > entity.getOnPos().getY()
-                && pos.distSqr(entity.blockPosition()) <= entity.getAttributeValue(Attributes.FOLLOW_RANGE)
+                && pos.distSqr(entity.blockPosition()) <= Mth.square(entity.getAttributeValue(Attributes.FOLLOW_RANGE))
                 && canBreakPredicate.test(pos);
     }
 }
