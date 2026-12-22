@@ -66,6 +66,11 @@ public class AwakenFlamingoBlocks extends DelayedBehaviour<SCP1507> {
     }
 
     @Override
+    protected void stop(SCP1507 entity) {
+        entity.clearAwakenStart();
+    }
+
+    @Override
     protected void tick(SCP1507 entity) {
         if (entity.getRandom().nextFloat() < 0.05f) {
             entity.playSound(FLAMINGO_HONK.value(), 0.2f, entity.getRandom().nextFloat() * 0.2f + 0.8f);

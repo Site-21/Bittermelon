@@ -4,6 +4,7 @@ import com.site21.bittermelon.common.content.entities.scp1507.SCP1507;
 import com.site21.bittermelon.init.neoforge.BitterBlocks;
 import com.site21.bittermelon.init.neoforge.BitterMemoryTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.behavior.declarative.MemoryCondition;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -47,7 +48,10 @@ public class FindFlamingoBlocks extends ExtendedBehaviour<SCP1507> {
     }
 
     private void alertAllies(BlockPos pos, SCP1507 owner) {
-        for (SCP1507 ally : EntityRetrievalUtil.getEntities(owner, 30, 10, 30, SCP1507.class)) {
+        double followRange = owner.getAttributeValue(Attributes.FOLLOW_RANGE);
+
+        for (SCP1507 ally : EntityRetrievalUtil.getEntities(owner, followRange, 10, followRange, SCP1507.class)) {
+            if (BrainUtil.hasMemory(ally, BitterMemoryTypes.AWAKEN_TARGET.get())) continue;
             setTarget(ally, pos);
         }
     }
