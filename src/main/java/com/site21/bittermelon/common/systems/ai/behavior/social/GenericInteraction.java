@@ -16,6 +16,7 @@ import net.tslat.smartbrainlib.util.BrainUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.ToIntBiFunction;
 
@@ -33,15 +34,40 @@ public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehavio
     protected ToIntBiFunction<BO, LivingEntity> interactionDuration = (entity, _) -> entity.getRandom().nextInt(60, 110);
     protected BiPredicate<BO, LivingEntity> validTarget = (_, target) -> !alreadyInteracting(target);
     protected Comparator<?> scorer;
+    protected BiConsumer<BO, LivingEntity> onInteract = (_, _) -> {};
 
     protected int interactionTime = -1;
     protected LivingEntity target;
     protected boolean hasBehavior = false;
     protected boolean finished = false;
 
+    public GenericInteraction() {
+        noTimeout();
+    }
+
     @Override
     public Set<MemoryCondition<?, ?>> getMemoryRequirements() {
         return MEMORY_REQUIREMENTS;
+    }
+
+    public GenericInteraction<BO> speedModifier(ToFloatBiFunction<BO, LivingEntity> speedModifier) {
+        this.speedModifier = speedModifier;
+        return this;
+    }
+
+    public GenericInteraction<BO> closeEnoughDist(ToIntBiFunction<BO, LivingEntity> closeEnoughDist) {
+        this.closeEnoughDist = closeEnoughDist;
+        return this;
+    }
+
+    public GenericInteraction<BO> interactionDuration(ToIntBiFunction<BO, LivingEntity> interactionDuration) {
+        this.interactionDuration = interactionDuration;
+        return this;
+    }
+
+    public GenericInteraction<BO> onInteract(BiConsumer<BO, LivingEntity> onInteract) {
+        this.onInteract = onInteract;
+        return this;
     }
 
     @Override
@@ -55,10 +81,12 @@ public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehavio
     @Override
     protected void start(BO entity) {
         hasBehavior = !target.getBrain().isBrainDead();
-        interactionTime = entity.tickCount + interactionDuration.applyAsInt(entity, target);
-        BrainUtil.setMemory(entity, BitterMemoryTypes.INTERACTION_TARGET.get(), target);
+        int duration = interactionDuration.applyAsInt(entity, target);
+        finished = false;
+        interactionTime = entity.tickCount + duration;
+        BrainUtil.setForgettableMemory(entity, BitterMemoryTypes.INTERACTION_TARGET.get(), target, duration + 1);
         if (hasBehavior) {
-            BrainUtil.setMemory(target, BitterMemoryTypes.INTERACTION_TARGET.get(), entity);
+            BrainUtil.setForgettableMemory(target, BitterMemoryTypes.INTERACTION_TARGET.get(), entity, duration + 1);
         }
         BehaviorUtils.lockGazeAndWalkToEachOther(entity, target, speedModifier.applyAsFloat(entity, target),
                 closeEnoughDist.applyAsInt(entity, target));
@@ -69,25 +97,25 @@ public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehavio
         return target != null
                 && target.isAlive()
                 && entity.tickCount <= interactionTime
-                && BrainUtil.canSee(entity, target)
-                && validTarget.test(entity, target);
+                && BrainUtil.canSee(entity, target);
     }
 
     @Override
     protected void tick(BO entity) {
         int closeEnoughDist = this.closeEnoughDist.applyAsInt(entity, target);
         BehaviorUtils.lockGazeAndWalkToEachOther(entity, target, speedModifier.applyAsFloat(entity, target),
-                this.closeEnoughDist.applyAsInt(entity, target));
+                closeEnoughDist);
 
         if (entity.tickCount != interactionTime) return;
 
-        if (entity.distanceToSqr(target) <= closeEnoughDist * closeEnoughDist) {
+        if (entity.blockPosition().distManhattan(target.blockPosition()) <= closeEnoughDist) {
             BrainUtil.clearMemory(entity, BitterMemoryTypes.INTERACTION_TARGET.get());
             if (hasBehavior) {
                 BrainUtil.clearMemory(target, BitterMemoryTypes.INTERACTION_TARGET.get());
             }
             addSocialization(entity, target);
             addSocialization(target, entity);
+            onInteract.accept(entity, target);
             finished = true;
         }
     }
@@ -117,7 +145,7 @@ public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehavio
 
     protected void addSocialization(LivingEntity entity, LivingEntity target) {
         if (!Needs.hasNeed(entity, Need.SOCIALIZATION)) return;
-        Map<UUID, Integer> interactionCount = BrainUtil.memoryOrDefault(entity, BitterMemoryTypes.INTERACTION_COUNT.get(), new HashMap<>());
+        Map<UUID, Integer> interactionCount = BrainUtil.computeMemoryIfAbsent(entity, BitterMemoryTypes.INTERACTION_COUNT.get(), new HashMap<>());
         int score = 100 - 10 * (interactionCount.merge(target.getUUID(), 1, Integer::sum) - 1);
         if (score <= 0) return;
         Needs.modify(entity, Need.SOCIALIZATION, score);

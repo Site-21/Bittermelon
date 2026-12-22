@@ -47,7 +47,18 @@ public class SCP1507Model extends EntityModel<SCP1507RenderState> {
         leftLeg.visible = renderState.leftLegAttached;
         rightLeg.visible = renderState.rightLegAttached;
 
-        if (renderState.pose == Pose.SLEEPING) return;
+        if (renderState.pose == Pose.SLEEPING) {
+            if (renderState.onGround) {
+                float time = renderState.ageInTicks + renderState.animationOffset;
+                float maxYRot = 0.25f;
+                float wiggleSpeed = 0.6f;
+                float strengthSpeed = 0.13f;
+
+                float strength = 0.6f + 0.6f * Mth.sin(time * strengthSpeed);
+                root().yRot = maxYRot * strength * Mth.cos(time * wiggleSpeed);
+            }
+            return;
+        }
 
         if (renderState.onGround) {
             float hopHeight = 8f;

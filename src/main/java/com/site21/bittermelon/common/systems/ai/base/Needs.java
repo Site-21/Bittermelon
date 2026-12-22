@@ -27,7 +27,12 @@ public class Needs {
     }
 
     public static boolean hasNeed(Entity entity, Need need) {
-        return hasNeed(entity) && entity.getData(BitterAttachmentTypes.NEEDS.get()).get(need) > 0;
+        return hasNeed(entity) && entity.getData(BitterAttachmentTypes.NEEDS.get()).values.containsKey(need);
+    }
+
+    public static float get(Entity entity, Need need) {
+        if (!hasNeed(entity)) return 0;
+        return entity.getData(BitterAttachmentTypes.NEEDS.get()).get(need);
     }
 
     public static void modifyIfPresent(Entity entity, Need need, float amount) {
@@ -56,13 +61,11 @@ public class Needs {
         amounts.forEach(this::modify);
     }
 
-    public float getMood() {
-        float highestNeed = 0;
-
-        for (float value : values.values()) {
-            highestNeed = Math.max(highestNeed, value);
+    public int getNeedsMood() {
+        int mood = 0;
+        for (var entry : values.entrySet()) {
+            mood += entry.getKey().getMoodlet(entry.getValue());
         }
-
-        return MAX_VALUE - highestNeed;
+        return mood;
     }
 }

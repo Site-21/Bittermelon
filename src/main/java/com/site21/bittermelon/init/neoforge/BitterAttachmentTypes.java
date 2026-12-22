@@ -3,7 +3,9 @@ package com.site21.bittermelon.init.neoforge;
 import com.mojang.serialization.Codec;
 import com.site21.bittermelon.Bittermelon;
 import com.site21.bittermelon.common.content.items.scps.scp377.FortuneInstance;
+import com.site21.bittermelon.common.systems.ai.base.Mood;
 import com.site21.bittermelon.common.systems.ai.base.Needs;
+import com.site21.bittermelon.common.systems.ai.base.Opinions;
 import com.site21.bittermelon.common.systems.atmosphere.data.AtmosChunkGrid;
 import com.site21.bittermelon.common.systems.blockdamage.BlockDamageData;
 import com.site21.bittermelon.common.systems.cable.CableChunk;
@@ -142,6 +144,18 @@ public class BitterAttachmentTypes {
     public static final Supplier<AttachmentType<Needs>> NEEDS = ATTACHMENT_TYPES.register(
             "needs", () -> AttachmentType.builder(_ -> new Needs())
                     .serialize(Needs.CODEC.fieldOf("needs"))
+                    .build()
+    );
+
+    public static final Supplier<AttachmentType<Opinions>> OPINIONS = ATTACHMENT_TYPES.register(
+            "opinions", () -> AttachmentType.builder(_ -> new Opinions())
+                    .serialize(Opinions.CODEC.fieldOf("opinions"))
+                    .build()
+    );
+
+    public static final Supplier<AttachmentType<Mood>> MOOD = ATTACHMENT_TYPES.register(
+            "mood", () -> AttachmentType.builder(_ -> new Mood())
+                    .serialize(Mood.CODEC.fieldOf("mood"))
                     .build()
     );
 }

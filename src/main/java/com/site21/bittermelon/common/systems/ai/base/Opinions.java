@@ -4,16 +4,17 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.site21.bittermelon.common.systems.character.Character;
 import com.site21.bittermelon.common.systems.character.CharacterUtil;
+import com.site21.bittermelon.init.neoforge.BitterAttachmentTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class Opinions {
     public static final Codec<Opinions> CODEC;
+    private static final int MAX_OPINIONS = 64;
     private final Map<OpinionSubject, OpinionValue> opinions;
 
     public Opinions(Map<OpinionSubject, OpinionValue> opinions) {
@@ -38,6 +39,22 @@ public class Opinions {
 
             return new OpinionValue(newTrust, newRespect);
         });
+        if (opinions.size() > MAX_OPINIONS) {
+            forgetWeakestExcept(subject);
+        }
+    }
+
+    private void forgetWeakestExcept(OpinionSubject subject) {
+        OpinionSubject weakest = null;
+        float lowestStrength = Float.MAX_VALUE;
+        for (var entry : opinions.entrySet()) {
+            float strength = entry.getValue().strength();
+            if (strength < lowestStrength && !entry.getKey().equals(subject)) {
+                weakest = entry.getKey();
+                lowestStrength = strength;
+            }
+        }
+        opinions.remove(weakest);
     }
 
     public void reactToDamage(DamageSource source, float amount) {
@@ -65,7 +82,8 @@ public class Opinions {
 
     private float getTrust(float currentTrust, float amount) {
         float target = amount > 0 ? 1f : -1f;
-        return Mth.lerp(0.03f, currentTrust, target);
+        float change = Math.min(Math.abs(amount) * 0.1f, 0.3f);
+        return Mth.lerp(change, currentTrust, target);
     }
 
     private float getRespect(float currentRespect, float amount) {
@@ -74,9 +92,36 @@ public class Opinions {
         return currentRespect + delta * headroom;
     }
 
+    private List<Entry> toEntries() {
+        List<Entry> entries = new ArrayList<>(opinions.size());
+        for (var entry : opinions.entrySet()) {
+            entries.add(new Entry(entry.getKey(), entry.getValue()));
+        }
+        return entries;
+    }
+
+    private static Opinions fromEntries(List<Entry> entries) {
+        Opinions result = new Opinions();
+        for (Entry entry : entries) {
+            result.opinions.put(entry.subject(), entry.value());
+        }
+        return result;
+    }
+
+    public static Opinions getOrCreate(Entity entity) {
+        return entity.getData(BitterAttachmentTypes.OPINIONS.get());
+    }
+
     static {
         CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.unboundedMap(OpinionSubject.CODEC, OpinionValue.CODEC).fieldOf("opinions").forGetter(opinions -> opinions.opinions)
-        ).apply(instance, Opinions::new));
+            Entry.CODEC.listOf().fieldOf("opinions").forGetter(Opinions::toEntries)
+        ).apply(instance, Opinions::fromEntries));
+    }
+
+    private record Entry(OpinionSubject subject, OpinionValue value) {
+        static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            OpinionSubject.CODEC.fieldOf("subject").forGetter(Entry::subject),
+            OpinionValue.CODEC.fieldOf("value").forGetter(Entry::value)
+        ).apply(instance, Entry::new));
     }
 }

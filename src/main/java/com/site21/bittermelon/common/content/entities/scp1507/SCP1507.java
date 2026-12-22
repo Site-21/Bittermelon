@@ -4,9 +4,7 @@ import com.site21.bittermelon.common.content.entities.scp1507.behavior.AwakenFla
 import com.site21.bittermelon.common.content.entities.scp1507.behavior.DeactivateNearPlayers;
 import com.site21.bittermelon.common.content.entities.scp1507.behavior.FindFlamingoBlocks;
 import com.site21.bittermelon.common.content.entities.scp1507.behavior.TryToBecomeActive;
-import com.site21.bittermelon.common.systems.ai.base.BitterMob;
-import com.site21.bittermelon.common.systems.ai.base.OpinionSubject;
-import com.site21.bittermelon.common.systems.ai.base.Opinions;
+import com.site21.bittermelon.common.systems.ai.base.*;
 import com.site21.bittermelon.common.systems.ai.behavior.attack.CollectivePush;
 import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.InvalidateBreakTarget;
 import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.LeapAndHurtBlock;
@@ -15,13 +13,12 @@ import com.site21.bittermelon.common.systems.ai.behavior.social.VerifyOrFindLead
 import com.site21.bittermelon.common.systems.ai.behavior.target.BitterInvalidateAttackTarget;
 import com.site21.bittermelon.common.systems.character.Character;
 import com.site21.bittermelon.common.systems.stumble.StumbleHandler;
-import com.site21.bittermelon.init.neoforge.BitterActivity;
-import com.site21.bittermelon.init.neoforge.BitterItems;
-import com.site21.bittermelon.init.neoforge.BitterMemoryTypes;
-import com.site21.bittermelon.init.neoforge.BitterParticles;
+import com.site21.bittermelon.init.neoforge.*;
+import com.site21.bittermelon.util.LocalMessageUtil;
 import it.unimi.dsi.fastutil.objects.ObjectIntPair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -79,13 +76,13 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     private static final EntityDataAccessor<Long> AWAKEN_START = SynchedEntityData.defineId(SCP1507.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> LEFT_LEG_ATTACHED = SynchedEntityData.defineId(SCP1507.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> RIGHT_LEG_ATTACHED = SynchedEntityData.defineId(SCP1507.class, EntityDataSerializers.BOOLEAN);
-    private Opinions opinions;
     public final int animationOffset = random.nextInt(0, 30);
     public int awakenTime;
 
     public SCP1507(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
-        opinions = new Opinions();
+        setData(BitterAttachmentTypes.NEEDS.get(), new Needs());
+        setData(BitterAttachmentTypes.MOOD.get(), new Mood());
     }
 
     @Override
@@ -159,7 +156,9 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
                 new FindFlamingoBlocks()
                         .cooldownFor(100, 200)
                         .startCondition(SCP1507::isActive),
-                new GenericInteraction<>()
+                new GenericInteraction<SCP1507>()
+                        .onInteract((entity, _) -> LocalMessageUtil.sendLocalMessage(entity,
+                                10, Component.literal("Social need: " + Needs.get(entity, Need.SOCIALIZATION))))
                         .cooldownFor(600, 1200)
         );
     }
@@ -265,7 +264,13 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     public void onDamageTaken(@NotNull DamageContainer damageContainer) {
         super.onDamageTaken(damageContainer);
         makeShatterParticles(Math.min(100, (int) (damageContainer.getNewDamage() * 5)));
-        opinions.reactToDamage(damageContainer.getSource(), damageContainer.getNewDamage() / 10);
+        Opinions.getOrCreate(this).reactToDamage(damageContainer.getSource(), damageContainer.getNewDamage() / 10);
+        Mood.addMoodlet(this, Moodlet.HURT, level().getGameTime());
+
+        DamageSource source = damageContainer.getSource();
+        if (source.getDirectEntity() != null && !StumbleHandler.isStumbled(this) && getRandom().nextFloat() < 0.1f) {
+            StumbleHandler.stumble(this, 200, source.getDirectEntity().getLookAngle());
+        }
     }
 
     private void makeShatterParticles(int count) {
@@ -308,7 +313,7 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     }
 
     private boolean canRetaliateAgainst(LivingEntity target) {
-        return !(target instanceof SCP1507) && opinions.get(OpinionSubject.of(target.getType())).respect() < 0.5f;
+        return !(target instanceof SCP1507) && Opinions.getOrCreate(this).get(OpinionSubject.of(target.getType())).respect() < 0.5f;
     }
 
     private boolean isFarFromTarget() {
@@ -378,7 +383,7 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
             float pitch = 1.0f + (random.nextFloat() - random.nextFloat()) * 0.2f;
             playSound(SoundEvents.IRON_GOLEM_REPAIR, 1.0f, pitch);
             stack.consume(1, player);
-            opinions.adjust(OpinionSubject.of(player.getType()), 0.025f, 0.025f);
+            Opinions.getOrCreate(this).adjust(OpinionSubject.of(player.getType()), 0.025f, 0.025f);
 
             return InteractionResult.SUCCESS;
         }
@@ -398,23 +403,12 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
         }
 
         StumbleHandler.clearStunned(this);
-        opinions.adjust(OpinionSubject.of(player.getType()), 0.05f, 0.05f);
-    }
-
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        if (super.hurtServer(level, source, damage)) {
-            if (source.getDirectEntity() != null && !StumbleHandler.isStumbled(this) && getRandom().nextFloat() < 0.1f) {
-                StumbleHandler.stumble(this, 200, source.getDirectEntity().getLookAngle());
-            }
-            return true;
-        }
-        return false;
+        Opinions.getOrCreate(this).adjust(OpinionSubject.of(player.getType()), 0.05f, 0.05f);
     }
 
     @Override
     protected boolean considersEntityAsAlly(Entity other) {
-        return opinions.get(OpinionSubject.of(other.getType())).respect() > 0.5f || super.considersEntityAsAlly(other);
+        return Opinions.getOrCreate(this).get(OpinionSubject.of(other.getType())).respect() > 0.5f || super.considersEntityAsAlly(other);
     }
 
     @Override
@@ -461,7 +455,6 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
         super.addAdditionalSaveData(output);
         output.putBoolean("LeftLegAttached", isLeftLegAttached());
         output.putBoolean("RightLegAttached", isRightLegAttached());
-        output.store("Opinions", Opinions.CODEC, opinions);
     }
 
     @Override
@@ -469,6 +462,5 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
         super.readAdditionalSaveData(input);
         setLeftLegAttached(input.getBooleanOr("LeftLegAttached", true));
         setRightLegAttached(input.getBooleanOr("RightLegAttached", true));
-        opinions = input.read("Opinions", Opinions.CODEC).orElse(new Opinions());
     }
 }

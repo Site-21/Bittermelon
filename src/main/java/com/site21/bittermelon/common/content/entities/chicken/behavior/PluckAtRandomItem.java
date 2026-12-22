@@ -49,7 +49,7 @@ public class PluckAtRandomItem<E extends Chicken> extends ExtendedBehaviour<E> {
                 );
             }
 
-            entity.getNeeds().modify(Need.RECREATION, -20);
+            entity.getNeeds().modify(Need.RECREATION, 20);
         } else {
             BrainUtil.setMemory(entity, MemoryModuleType.WALK_TARGET, new WalkTarget(itemEntity.blockPosition(), 1, 0));
         }
