@@ -19,6 +19,8 @@ public class VerifyOrFindLeader<E extends LivingEntity> extends ExtendedBehaviou
             .usesMemory(LEADER.get())
             .hasMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES);
 
+    public static final double VALID_LEADER_DISTANCE = 64.0;
+
     private List<LivingEntity> allies = new ArrayList<>();
 
     @Override
@@ -28,7 +30,19 @@ public class VerifyOrFindLeader<E extends LivingEntity> extends ExtendedBehaviou
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, E entity) {
-        return hasNoLeader(entity);
+        LivingEntity leader = BrainUtil.getMemory(entity, LEADER.get());
+        if (leader == null) return true;
+
+        LivingEntity topLeader = BrainUtil.getMemory(leader, LEADER.get());
+        if (topLeader != null && topLeader != entity) {
+            BrainUtil.setMemory(entity, LEADER.get(), topLeader);
+            leader = topLeader;
+        }
+
+        if (leader.isAlive() && entity.closerThan(leader, VALID_LEADER_DISTANCE)) return false;
+
+        BrainUtil.clearMemory(entity, LEADER.get());
+        return true;
     }
 
     @Override
@@ -39,13 +53,26 @@ public class VerifyOrFindLeader<E extends LivingEntity> extends ExtendedBehaviou
         allies = nearbyEntities.stream().filter(e -> e.getType() == entity.getType()).toList();
 
         // First check if any nearby allies have a leader
+        boolean isLeading = false;
         for (LivingEntity ally : allies) {
             LivingEntity allyLeader = BrainUtil.getMemory(ally, LEADER.get());
-            if (allyLeader != null && hasNoLeader(allyLeader)) {
-                setLeader(entity, allyLeader);
+            if (allyLeader == null) continue;
+
+            LivingEntity topLeader = BrainUtil.getMemory(allyLeader, LEADER.get());
+            if (topLeader != null) allyLeader = topLeader;
+
+            if (allyLeader == entity) {
+                isLeading = true;
+                continue;
+            }
+
+            if (allyLeader.isAlive()) {
+                BrainUtil.setMemory(entity, LEADER.get(), allyLeader);
                 return;
             }
         }
+
+        if (isLeading) return;
 
         // If no nearby allies have a leader, pick one of the allies as the leader
         if (!allies.isEmpty()) {
@@ -54,15 +81,10 @@ public class VerifyOrFindLeader<E extends LivingEntity> extends ExtendedBehaviou
         }
     }
 
-    private boolean hasNoLeader(LivingEntity entity) {
-        LivingEntity leader = BrainUtil.getMemory(entity, LEADER.get());
-        return leader == null;
-    }
-
     private void setLeader(E entity, LivingEntity leader) {
         BrainUtil.setMemory(entity, LEADER.get(), leader);
         for (LivingEntity otherAlly : allies) {
-            if (otherAlly != entity) {
+            if (otherAlly != entity && otherAlly != leader) {
                 BrainUtil.setMemory(otherAlly, LEADER.get(), leader);
             }
         }

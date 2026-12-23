@@ -5,6 +5,7 @@ import com.site21.bittermelon.common.systems.ai.base.*;
 import com.site21.bittermelon.common.systems.ai.behavior.attack.CollectivePush;
 import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.InvalidateBreakTarget;
 import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.LeapAndHurtBlock;
+import com.site21.bittermelon.common.systems.ai.behavior.social.FollowLeader;
 import com.site21.bittermelon.common.systems.ai.behavior.social.GenericInteraction;
 import com.site21.bittermelon.common.systems.ai.behavior.social.VerifyOrFindLeader;
 import com.site21.bittermelon.common.systems.ai.behavior.target.BitterInvalidateAttackTarget;
@@ -145,12 +146,7 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
                 new TryToBecomeActive()
                         .cooldownFor(600, 1200),
                 new DeactivateNearPlayers(),
-//                new FindRandomBreakTarget<>()
-//                        .cooldownFor(60, 120),
-                new OneRandomBehaviour<>(
-                        followLeaderOrWander(),
-                        new Idle<>().runFor(entity -> entity.getRandom().nextInt(30, 60))
-                ),
+                followLeaderOrWander(),
                 new FindFlamingoBlocks()
                         .cooldownFor(100, 200)
                         .startCondition(SCP1507::isActive),
@@ -163,10 +159,12 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
 
     private static FirstApplicableBehaviour<SCP1507> followLeaderOrWander() {
         return new FirstApplicableBehaviour<>(
-                new FollowEntity<>(SCP1507::isLeader)
+                new FollowLeader<>()
                         .startFollowingAfter((entity, _) -> getFollowDistance(entity)),
-                new SetRandomWalkTarget<>()
-                        .startCondition(SCP1507::isActive)
+                new OneRandomBehaviour<>(
+                        new Idle<>().runFor(entity -> entity.getRandom().nextInt(30, 60)),
+                        new SetRandomWalkTarget<>().startCondition(SCP1507::isActive)
+                )
         );
     }
 
@@ -287,23 +285,7 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     }
 
     private static float getFollowDistance(LivingEntity entity) {
-        return isActive(entity) ? 4.0f : (float) entity.getAttributeValue(Attributes.FOLLOW_RANGE) / 1.5f;
-    }
-
-    private static boolean isLeader(LivingEntity entity, LivingEntity target) {
-        LivingEntity leader = BrainUtil.getMemory(entity, BitterMemoryTypes.LEADER.get());
-        if (leader == null) return false;
-
-        if (target.equals(leader)) {
-            if (!target.isAlive()) {
-                BrainUtil.clearMemory(entity, BitterMemoryTypes.LEADER.get());
-                return false;
-            }
-
-            return true;
-        }
-
-        return false;
+        return isActive(entity) ? 6.0f : (float) entity.getAttributeValue(Attributes.FOLLOW_RANGE) / 1.5f;
     }
 
     private boolean isNearBreakTarget() {

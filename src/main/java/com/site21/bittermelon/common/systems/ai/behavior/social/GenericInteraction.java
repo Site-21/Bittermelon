@@ -104,6 +104,7 @@ public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehavio
         return !finished
                 && target != null
                 && target.isAlive()
+                && !StumbleHandler.isStumbled(target)
                 && BrainUtil.canSee(entity, target);
     }
 
