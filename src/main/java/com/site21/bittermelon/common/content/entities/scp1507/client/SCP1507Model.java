@@ -50,12 +50,14 @@ public class SCP1507Model extends EntityModel<SCP1507RenderState> {
         if (renderState.pose == Pose.SLEEPING) {
             if (renderState.onGround) {
                 float time = renderState.ageInTicks + renderState.animationOffset;
-                float maxYRot = 0.25f;
+                float maxYRot = 0.2f;
                 float wiggleSpeed = 0.6f;
-                float strengthSpeed = 0.13f;
+                float halfWidth = 4.5f;
+                float scaleSpeed = 0.13f;
 
-                float strength = 0.6f + 0.6f * Mth.sin(time * strengthSpeed);
-                root().yRot = maxYRot * strength * Mth.cos(time * wiggleSpeed);
+                float scale = 0.5f + 0.5f * Mth.sin(time * scaleSpeed);
+                root().yRot = maxYRot * scale * Mth.cos(time * wiggleSpeed);
+                root().x -= halfWidth * Mth.abs(Mth.sin(root().yRot));
             }
             return;
         }
@@ -63,10 +65,9 @@ public class SCP1507Model extends EntityModel<SCP1507RenderState> {
         if (renderState.onGround) {
             float hopHeight = 8f;
             float hopSpeed = 1.5f;
-
-            float f = renderState.walkAnimationPos;
-            float f1 = renderState.walkAnimationSpeed;
-            float hopOffset = Math.abs(Mth.sin(f * hopSpeed)) * f1 * hopHeight;
+            float animationPos = renderState.walkAnimationPos;
+            float animationSpeed = renderState.walkAnimationSpeed;
+            float hopOffset = Math.abs(Mth.sin(animationPos * hopSpeed)) * animationSpeed * hopHeight;
 
             root().y -= hopOffset;
         }

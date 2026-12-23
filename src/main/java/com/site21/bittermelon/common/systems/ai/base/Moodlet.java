@@ -4,7 +4,9 @@ import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;
 
 public enum Moodlet implements StringRepresentable {
-    HURT(-6, 1200, 3);
+    HURT(-6, 1200, 3),
+    HELPED(4, 1200, 3),
+    REPAIRED(6, 1200, 3);
 
     public static final Codec<Moodlet> CODEC = StringRepresentable.fromEnum(Moodlet::values);
     public static final int INFINITE_DURATION = -1;

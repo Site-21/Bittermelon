@@ -358,21 +358,21 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        boolean isScrap = stack.is(BitterItems.PINK_PLASTIC_SCRAP);
+        if (!isScrap && !stack.is(BitterItems.METAL_ROD)) return super.mobInteract(player, hand);
+        if (level().isClientSide()) return InteractionResult.CONSUME;
 
-        if (stack.is(BitterItems.PINK_PLASTIC_SCRAP)) {
-            return attemptRepair(stack, player);
-        } else if (stack.is(BitterItems.METAL_ROD)) {
-            if (!entityData.get(LEFT_LEG_ATTACHED)) {
-                repairLeg(stack, player, true);
-                return InteractionResult.SUCCESS;
-            } else if (!entityData.get(RIGHT_LEG_ATTACHED)) {
-                repairLeg(stack, player, false);
-                return InteractionResult.SUCCESS;
-            }
-            return InteractionResult.PASS;
+        if (isScrap) return attemptRepair(stack, player);
+
+        if (!entityData.get(LEFT_LEG_ATTACHED)) {
+            repairLeg(stack, player, true);
+            return InteractionResult.SUCCESS_SERVER;
+        } else if (!entityData.get(RIGHT_LEG_ATTACHED)) {
+            repairLeg(stack, player, false);
+            return InteractionResult.SUCCESS_SERVER;
         }
 
-        return super.mobInteract(player, hand);
+        return InteractionResult.PASS;
     }
 
     private InteractionResult attemptRepair(ItemStack stack, Player player) {
@@ -384,8 +384,8 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
             playSound(SoundEvents.IRON_GOLEM_REPAIR, 1.0f, pitch);
             stack.consume(1, player);
             Opinions.getOrCreate(this).adjust(OpinionSubject.of(player.getType()), 0.025f, 0.025f);
-
-            return InteractionResult.SUCCESS;
+            Mood.addMoodlet(this, Moodlet.REPAIRED, level().getGameTime());
+            return InteractionResult.SUCCESS_SERVER;
         }
 
         return InteractionResult.PASS;
@@ -404,6 +404,7 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
 
         StumbleHandler.clearStunned(this);
         Opinions.getOrCreate(this).adjust(OpinionSubject.of(player.getType()), 0.05f, 0.05f);
+        Mood.addMoodlet(this, Moodlet.REPAIRED, level().getGameTime());
     }
 
     @Override
