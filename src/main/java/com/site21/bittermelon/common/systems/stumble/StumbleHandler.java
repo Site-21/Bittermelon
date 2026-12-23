@@ -38,14 +38,6 @@ public class StumbleHandler {
         if (entity.level().isClientSide()) return;
         if (entity.hasEffect(FALLEN)) return;
 
-        MedicalStats medicalStats = entity.getData(MEDICAL_STATS);
-        int movement = (int) medicalStats.getMovement();
-        if (movement > 0) {
-            length /= movement;
-        } else {
-            length = -1;
-        }
-
         addStunEffect(entity, length);
 
         if (entity.is(BitterEntityTags.RAGDOLLABLE)) {
@@ -93,7 +85,7 @@ public class StumbleHandler {
     }
 
     private static void addStunEffect(LivingEntity entity, int duration) {
-        MobEffectInstance stumbleEffect = new MobEffectInstance(
+        MobEffectInstance stunEffect = new MobEffectInstance(
                 BitterMobEffects.STUN,
                 duration,
                 0,
@@ -101,7 +93,7 @@ public class StumbleHandler {
                 false
         );
 
-        entity.addEffect(stumbleEffect);
+        entity.addEffect(stunEffect);
     }
 
     private static void dropItem(Player player) {

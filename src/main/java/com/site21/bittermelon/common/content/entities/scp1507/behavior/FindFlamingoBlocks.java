@@ -26,7 +26,6 @@ public class FindFlamingoBlocks extends ExtendedBehaviour<SCP1507> {
             .usesMemory(MemoryModuleType.LOOK_TARGET)
             .noMemory(BitterMemoryTypes.AWAKEN_TARGET.get());
 
-
     @Override
     public Set<MemoryCondition<?, ?>> getMemoryRequirements() {
         return MEMORY_REQUIREMENTS;

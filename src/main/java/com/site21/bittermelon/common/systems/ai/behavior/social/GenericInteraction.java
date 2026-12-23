@@ -2,6 +2,7 @@ package com.site21.bittermelon.common.systems.ai.behavior.social;
 
 import com.site21.bittermelon.common.systems.ai.base.Need;
 import com.site21.bittermelon.common.systems.ai.base.Needs;
+import com.site21.bittermelon.common.systems.stumble.StumbleHandler;
 import com.site21.bittermelon.init.neoforge.BitterMemoryTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,28 +22,30 @@ import java.util.function.BiPredicate;
 import java.util.function.ToIntBiFunction;
 
 public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehaviour<BO> {
-    protected static final MemoryTest MEMORY_REQUIREMENTS = MemoryTest.builder(5)
+    protected static final MemoryTest MEMORY_REQUIREMENTS = MemoryTest.builder()
             .hasMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES)
             .usesMemory(MemoryModuleType.LOOK_TARGET)
             .usesMemory(MemoryModuleType.WALK_TARGET)
             .usesMemory(BitterMemoryTypes.INTERACTION_COUNT.get())
             .noMemory(BitterMemoryTypes.INTERACTION_TARGET.get());
     private static final int FAIL_PENALTY = -50;
+    private static final int MAX_TIME = 300;
 
     protected ToFloatBiFunction<BO, LivingEntity> speedModifier = (_, _) -> 1.0f;
     protected ToIntBiFunction<BO, LivingEntity> closeEnoughDist = (_, _) -> 2;
     protected ToIntBiFunction<BO, LivingEntity> interactionDuration = (entity, _) -> entity.getRandom().nextInt(60, 110);
-    protected BiPredicate<BO, LivingEntity> validTarget = (_, target) -> !alreadyInteracting(target);
+    protected BiPredicate<BO, LivingEntity> validTarget = (_, target) -> !alreadyInteracting(target)
+            && !StumbleHandler.isStumbled(target);
     protected Comparator<?> scorer;
     protected BiConsumer<BO, LivingEntity> onInteract = (_, _) -> {};
 
-    protected int interactionTime = -1;
+    protected int remainingTime = 0;
     protected LivingEntity target;
     protected boolean hasBehavior = false;
     protected boolean finished = false;
 
     public GenericInteraction() {
-        noTimeout();
+        runFor(_ -> MAX_TIME);
     }
 
     @Override
@@ -65,6 +68,11 @@ public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehavio
         return this;
     }
 
+    public GenericInteraction<BO> validTarget(BiPredicate<BO, LivingEntity> validTarget) {
+        this.validTarget = validTarget;
+        return this;
+    }
+
     public GenericInteraction<BO> onInteract(BiConsumer<BO, LivingEntity> onInteract) {
         this.onInteract = onInteract;
         return this;
@@ -72,7 +80,7 @@ public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehavio
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, BO entity) {
-        if (alreadyInteracting(entity)) return false;
+        if (alreadyInteracting(entity) || StumbleHandler.isStumbled(entity)) return false;
 
         target = findTarget(entity);
         return target != null;
@@ -81,12 +89,11 @@ public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehavio
     @Override
     protected void start(BO entity) {
         hasBehavior = !target.getBrain().isBrainDead();
-        int duration = interactionDuration.applyAsInt(entity, target);
+        remainingTime = interactionDuration.applyAsInt(entity, target);
         finished = false;
-        interactionTime = entity.tickCount + duration;
-        BrainUtil.setForgettableMemory(entity, BitterMemoryTypes.INTERACTION_TARGET.get(), target, duration + 1);
+        BrainUtil.setForgettableMemory(entity, BitterMemoryTypes.INTERACTION_TARGET.get(), target, MAX_TIME + 1);
         if (hasBehavior) {
-            BrainUtil.setForgettableMemory(target, BitterMemoryTypes.INTERACTION_TARGET.get(), entity, duration + 1);
+            BrainUtil.setForgettableMemory(target, BitterMemoryTypes.INTERACTION_TARGET.get(), entity, MAX_TIME + 1);
         }
         BehaviorUtils.lockGazeAndWalkToEachOther(entity, target, speedModifier.applyAsFloat(entity, target),
                 closeEnoughDist.applyAsInt(entity, target));
@@ -94,9 +101,9 @@ public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehavio
 
     @Override
     protected boolean shouldKeepRunning(BO entity) {
-        return target != null
+        return !finished
+                && target != null
                 && target.isAlive()
-                && entity.tickCount <= interactionTime
                 && BrainUtil.canSee(entity, target);
     }
 
@@ -106,18 +113,17 @@ public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehavio
         BehaviorUtils.lockGazeAndWalkToEachOther(entity, target, speedModifier.applyAsFloat(entity, target),
                 closeEnoughDist);
 
-        if (entity.tickCount != interactionTime) return;
+        if (entity.blockPosition().distManhattan(target.blockPosition()) > closeEnoughDist) return;
+        if (--remainingTime > 0) return;
 
-        if (entity.blockPosition().distManhattan(target.blockPosition()) <= closeEnoughDist) {
-            BrainUtil.clearMemory(entity, BitterMemoryTypes.INTERACTION_TARGET.get());
-            if (hasBehavior) {
-                BrainUtil.clearMemory(target, BitterMemoryTypes.INTERACTION_TARGET.get());
-            }
-            addSocialization(entity, target);
-            addSocialization(target, entity);
-            onInteract.accept(entity, target);
-            finished = true;
+        BrainUtil.clearMemory(entity, BitterMemoryTypes.INTERACTION_TARGET.get());
+        if (hasBehavior) {
+            BrainUtil.clearMemory(target, BitterMemoryTypes.INTERACTION_TARGET.get());
         }
+        addSocialization(entity, target);
+        addSocialization(target, entity);
+        onInteract.accept(entity, target);
+        finished = true;
     }
 
     @Override
@@ -135,7 +141,6 @@ public class GenericInteraction<BO extends LivingEntity> extends ExtendedBehavio
             if (target != null) Needs.modifyIfPresent(target, Need.SOCIALIZATION, FAIL_PENALTY);
         }
 
-        interactionTime = -1;
         target = null;
     }
 

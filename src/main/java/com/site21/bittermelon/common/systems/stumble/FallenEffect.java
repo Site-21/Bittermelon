@@ -47,6 +47,8 @@ public class FallenEffect extends MobEffect {
                 entity.setPose(Pose.STANDING);
             }
             entity.removeEffect(FALLEN);
+        } else if (entity.getPose() == Pose.STANDING) {
+            entity.setPose(Pose.SLEEPING);
         }
 
         return true;

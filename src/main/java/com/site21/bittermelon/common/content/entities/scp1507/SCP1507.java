@@ -1,9 +1,6 @@
 package com.site21.bittermelon.common.content.entities.scp1507;
 
-import com.site21.bittermelon.common.content.entities.scp1507.behavior.AwakenFlamingoBlocks;
-import com.site21.bittermelon.common.content.entities.scp1507.behavior.DeactivateNearPlayers;
-import com.site21.bittermelon.common.content.entities.scp1507.behavior.FindFlamingoBlocks;
-import com.site21.bittermelon.common.content.entities.scp1507.behavior.TryToBecomeActive;
+import com.site21.bittermelon.common.content.entities.scp1507.behavior.*;
 import com.site21.bittermelon.common.systems.ai.base.*;
 import com.site21.bittermelon.common.systems.ai.behavior.attack.CollectivePush;
 import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.InvalidateBreakTarget;
@@ -136,7 +133,8 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
                         .startCondition(SCP1507::isNearBreakTarget),
                 new TargetOrRetaliate<>()
                         .canRetaliateAgainst(this::canRetaliateAgainst)
-                        .alertAlliesIf((_, _) -> true)
+                        .alertAlliesIf((_, _) -> true),
+                new CallForHelp()
         );
     }
 
@@ -269,7 +267,7 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
 
         DamageSource source = damageContainer.getSource();
         if (source.getDirectEntity() != null && !StumbleHandler.isStumbled(this) && getRandom().nextFloat() < 0.1f) {
-            StumbleHandler.stumble(this, 200, source.getDirectEntity().getLookAngle());
+            StumbleHandler.stumble(this, 400, source.getDirectEntity().getLookAngle());
         }
     }
 
@@ -328,6 +326,10 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
         BrainUtil.setForgettableMemory(entity, BitterMemoryTypes.ACTIVE.get(), true, 1200);
     }
 
+    public boolean legsAttached() {
+        return isLeftLegAttached() && isRightLegAttached();
+    }
+
     public boolean isLeftLegAttached() {
         return entityData.get(LEFT_LEG_ATTACHED);
     }
@@ -345,7 +347,7 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     }
 
     public void attemptEmbedLeg() {
-        if (random.nextFloat() < 0.025f) {
+        if (!StumbleHandler.isStumbled(this) && random.nextFloat() < 0.025f) {
             StumbleHandler.stumble(this, MobEffectInstance.INFINITE_DURATION, getLookAngle());
             if (random.nextBoolean()) {
                 entityData.set(LEFT_LEG_ATTACHED, false);
