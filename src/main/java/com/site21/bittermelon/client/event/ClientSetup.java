@@ -26,6 +26,7 @@ import com.site21.bittermelon.common.content.entities.mimicplayer.Mimic;
 import com.site21.bittermelon.common.content.entities.mimicplayer.client.MimicRenderer;
 import com.site21.bittermelon.common.content.entities.scp025fr.client.SCP025FRRenderer;
 import com.site21.bittermelon.common.content.entities.scp131.client.SCP131Renderer;
+import com.site21.bittermelon.common.content.entities.scp1507.client.EmbeddedLegLayer;
 import com.site21.bittermelon.common.content.entities.scp1507.client.SCP1507Renderer;
 import com.site21.bittermelon.common.content.entities.scp250.client.SCP250Renderer;
 import com.site21.bittermelon.common.content.entities.scp548.client.SCP548Renderer;
@@ -167,7 +168,13 @@ public class ClientSetup {
             Bittermelon.identifier("cable_xray")
     );
 
+    public static final ContextKey<Integer> EMBEDDED_LEG_COUNT = new ContextKey<>(
+            Bittermelon.identifier("embedded_leg_count")
+    );
+
+
     public static final StandaloneModelKey<CableModels> CABLE_KEY = new StandaloneModelKey<>(() -> "bittermelon:cables");
+
 
     @SubscribeEvent
     public static void fmlSetup(FMLClientSetupEvent event) {
@@ -247,6 +254,13 @@ public class ClientSetup {
 
                 float entityWidth = carriedEntity.getBbWidth();
                 renderState.setRenderData(ENTITY_WIDTH, entityWidth);
+            }
+        });
+
+        event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
+            @Override
+            public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState renderState) {
+                renderState.setRenderData(EMBEDDED_LEG_COUNT, avatar.getData(BitterAttachmentTypes.EMBEDDED_LEG_COUNT));
             }
         });
 
@@ -417,6 +431,7 @@ public class ClientSetup {
             renderer.addLayer(new EyeballOnPlayerLayer(renderer, event.getEntityModels()));
             renderer.addLayer(new SCP815BloodLayer(renderer));
             renderer.addLayer(new LimbLayer<>(renderer));
+            renderer.addLayer(new EmbeddedLegLayer<>(renderer, event.getContext()));
             PlayerModel model = renderer.getModel();
             registerBodyPartModel(BodyParts.HEAD, model.head);
             registerBodyPartModel(BodyParts.TORSO, model.body);

@@ -1,5 +1,6 @@
 package com.site21.bittermelon.common.content.entities.scp939;
 
+import com.site21.bittermelon.common.content.entities.scp1507.SCP1507;
 import com.site21.bittermelon.common.content.entities.scp939.behavior.*;
 import com.site21.bittermelon.common.content.entities.scp939.lure.LureSystem;
 import com.site21.bittermelon.common.systems.ai.base.BitterMob;
@@ -13,6 +14,7 @@ import com.site21.bittermelon.common.systems.stumble.StumbleHandler;
 import com.site21.bittermelon.init.neoforge.BitterActivity;
 import com.site21.bittermelon.init.neoforge.BitterDataSerializers;
 import com.site21.bittermelon.init.neoforge.BitterMemoryTypes;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -162,6 +164,7 @@ public class SCP939 extends BitterMob<SCP939> {
                 new OneRandomBehaviour<>(
                         new AnimatableMeleeAttack<>(10),
                         new LeapAtTarget<>(10)
+                                .whenStarting(SCP939::startLeap)
                                 .jumpStrength(1.2f)
                                 .startCondition((entity) -> entity.distanceToSqr(Objects.requireNonNull(BrainUtil.getTargetOfEntity(entity))) > 3.0),
                         new YankItem<>(0),
@@ -187,6 +190,11 @@ public class SCP939 extends BitterMob<SCP939> {
                 new ReleaseGas(10),
                 new Listen().noTimeout()
         );
+    }
+
+    private static void startLeap(Mob entity) {
+        entity.getNavigation().stop();
+        entity.lookAt(EntityAnchorArgument.Anchor.EYES, Objects.requireNonNull(BrainUtil.getTargetOfEntity(entity)).getEyePosition());
     }
 
     @Override

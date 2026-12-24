@@ -158,4 +158,11 @@ public class BitterAttachmentTypes {
                     .serialize(Mood.CODEC.fieldOf("mood"))
                     .build()
     );
+
+    public static final Supplier<AttachmentType<Integer>> EMBEDDED_LEG_COUNT = ATTACHMENT_TYPES.register(
+            "embedded_leg_count", () -> AttachmentType.builder(() -> 0)
+                    .serialize(Codec.INT.fieldOf("embedded_leg_count"))
+                    .sync(ByteBufCodecs.INT)
+                    .build()
+    );
 }

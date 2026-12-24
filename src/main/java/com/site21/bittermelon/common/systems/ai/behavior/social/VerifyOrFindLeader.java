@@ -1,5 +1,6 @@
 package com.site21.bittermelon.common.systems.ai.behavior.social;
 
+import com.site21.bittermelon.common.systems.stumble.StumbleHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.declarative.MemoryCondition;
@@ -39,7 +40,7 @@ public class VerifyOrFindLeader<E extends LivingEntity> extends ExtendedBehaviou
             leader = topLeader;
         }
 
-        if (leader.isAlive() && entity.closerThan(leader, VALID_LEADER_DISTANCE)) return false;
+        if (leader.isAlive() && entity.closerThan(leader, VALID_LEADER_DISTANCE) && !StumbleHandler.isStumbled(leader)) return false;
 
         BrainUtil.clearMemory(entity, LEADER.get());
         return true;

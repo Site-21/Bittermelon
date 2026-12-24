@@ -3,6 +3,7 @@ package com.site21.bittermelon.common.content.entities.scp1507;
 import com.site21.bittermelon.common.content.entities.scp1507.behavior.*;
 import com.site21.bittermelon.common.systems.ai.base.*;
 import com.site21.bittermelon.common.systems.ai.behavior.attack.CollectivePush;
+import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.FindComfortBlocks;
 import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.InvalidateBreakTarget;
 import com.site21.bittermelon.common.systems.ai.behavior.blockinteraction.LeapAndHurtBlock;
 import com.site21.bittermelon.common.systems.ai.behavior.social.FollowLeader;
@@ -14,6 +15,7 @@ import com.site21.bittermelon.common.systems.stumble.StumbleHandler;
 import com.site21.bittermelon.init.neoforge.*;
 import com.site21.bittermelon.util.LocalMessageUtil;
 import it.unimi.dsi.fastutil.objects.ObjectIntPair;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.network.chat.Component;
@@ -23,6 +25,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -36,6 +39,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -48,7 +52,6 @@ import net.tslat.smartbrainlib.api.core.behaviour.custom.attack.AnimatableMeleeA
 import net.tslat.smartbrainlib.api.core.behaviour.custom.attack.LeapAtTarget;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.look.LookAtTarget;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.misc.Idle;
-import net.tslat.smartbrainlib.api.core.behaviour.custom.move.FollowEntity;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.move.MoveToWalkTarget;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.path.SetRandomWalkTarget;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.path.SetWalkTargetToAttackTarget;
@@ -81,6 +84,7 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
         super(entityType, level);
         setData(BitterAttachmentTypes.NEEDS.get(), new Needs());
         setData(BitterAttachmentTypes.MOOD.get(), new Mood());
+        getNeeds().set(Need.COMFORT, 50);
     }
 
     @Override
@@ -150,10 +154,12 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
                 new FindFlamingoBlocks()
                         .cooldownFor(100, 200)
                         .startCondition(SCP1507::isActive),
-                new GenericInteraction<SCP1507>()
-                        .onInteract((entity, _) -> LocalMessageUtil.sendLocalMessage(entity,
-                                10, Component.literal("Social need: " + Needs.get(entity, Need.SOCIALIZATION))))
-                        .cooldownFor(600, 1200)
+                new OneRandomBehaviour<>(
+                        new GenericInteraction<SCP1507>()
+                                .onInteract((entity, _) -> LocalMessageUtil.sendLocalMessage(entity,
+                                        10, Component.literal("Social need: " + Needs.get(entity, Need.SOCIALIZATION)))),
+                        new FindComfortBlocks<>(SCP1507::scoreBlock, 10, 10)
+                ).cooldownFor(600, 1200)
         );
     }
 
@@ -185,11 +191,9 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     private static FirstApplicableBehaviour<SCP1507> meleeOrLeap() {
         return new FirstApplicableBehaviour<>(
                 new AnimatableMeleeAttack<SCP1507>(5)
-                        .whenStarting(SCP1507::resetAttackTime)
-                        .whenStopping(SCP1507::attemptEmbedLeg),
+                        .whenStarting(SCP1507::resetAttackTime),
                 new LeapAtTarget<SCP1507>(10)
-                        .whenStarting(SCP1507::resetAttackTime)
-                        .whenStopping(SCP1507::attemptEmbedLeg)
+                        .whenStarting(SCP1507::startLeap)
                         .jumpStrength(1.2f)
                         .startCondition(SCP1507::isFarFromTarget)
         );
@@ -226,6 +230,24 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
                     ? Math.toIntExact(AWAKEN_DURATION - (level().getGameTime() - getAwakenStart()))
                     : Math.min(awakenTime, FADE_DURATION);
         }
+    }
+
+    private static int scoreBlock(BlockState state) {
+        // Maybe do three separate comfort behaviors so it would still need water or substrate even if it has the other
+        if (state.is(Blocks.SUGAR_CANE) || state.is(Blocks.LILY_PAD) || state.is(Blocks.MANGROVE_ROOTS) || state.is(Blocks.MUDDY_MANGROVE_ROOTS)) {
+            return 3;
+        } else if (state.is(Blocks.WATER) || state.is(BlockTags.MUD)) {
+            return 2;
+        } else if (state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.SAND)) {
+            return 1;
+        }
+        return 0;
+    }
+
+    private static void startLeap(SCP1507 entity) {
+        resetAttackTime(entity);
+        entity.getNavigation().stop();
+        entity.lookAt(EntityAnchorArgument.Anchor.EYES, Objects.requireNonNull(BrainUtil.getTargetOfEntity(entity)).getEyePosition());
     }
 
     public int getAttackTime() {
@@ -293,7 +315,8 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
     }
 
     private boolean canRetaliateAgainst(LivingEntity target) {
-        return !(target instanceof SCP1507) && Opinions.getOrCreate(this).get(OpinionSubject.of(target.getType())).respect() < 0.5f;
+        if (target instanceof SCP1507 || !target.isAlive() || !canAttack(target)) return false;
+        return Opinions.getOrCreate(this).get(OpinionSubject.of(target.getType())).respect() < 0.5f;
     }
 
     private boolean isFarFromTarget() {
@@ -328,13 +351,26 @@ public class SCP1507 extends BitterMob<SCP1507> implements SmartBrainOwner<SCP15
         entityData.set(RIGHT_LEG_ATTACHED, rightLegAttached);
     }
 
-    public void attemptEmbedLeg() {
+    @Override
+    public boolean doHurtTarget(@NotNull ServerLevel level, @NotNull Entity target) {
+        boolean hurt = super.doHurtTarget(level, target);
+        if (hurt) {
+            attemptEmbedLeg(target);
+        }
+        return hurt;
+    }
+
+    public void attemptEmbedLeg(Entity target) {
         if (!StumbleHandler.isStumbled(this) && random.nextFloat() < 0.025f) {
             StumbleHandler.stumble(this, MobEffectInstance.INFINITE_DURATION, getLookAngle());
             if (random.nextBoolean()) {
                 entityData.set(LEFT_LEG_ATTACHED, false);
             } else {
                 entityData.set(RIGHT_LEG_ATTACHED, false);
+            }
+
+            if (target instanceof Player player) {
+                player.setData(BitterAttachmentTypes.EMBEDDED_LEG_COUNT, player.getData(BitterAttachmentTypes.EMBEDDED_LEG_COUNT) + 1);
             }
         }
     }

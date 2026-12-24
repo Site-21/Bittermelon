@@ -9,6 +9,10 @@ public enum Need implements StringRepresentable {
     SOCIALIZATION(
             new NeedMoodlet(0, 20, -6)
     ),
+    COMFORT(
+            new NeedMoodlet(0, 20, -6),
+            new NeedMoodlet(80, 100, 4)
+    ),
     PROCREATION,
     STRESS,
     HUNGER,

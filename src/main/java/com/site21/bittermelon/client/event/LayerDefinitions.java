@@ -8,6 +8,7 @@ import com.site21.bittermelon.common.content.entities.scp025fr.client.SCP025FRBo
 import com.site21.bittermelon.common.content.entities.scp025fr.client.SCP025FRModel;
 import com.site21.bittermelon.common.content.entities.scp025fr.client.SCP025FRTailModel;
 import com.site21.bittermelon.common.content.entities.scp131.client.SCP131Model;
+import com.site21.bittermelon.common.content.entities.scp1507.client.EmbeddedLegModel;
 import com.site21.bittermelon.common.content.entities.scp1507.client.SCP1507Model;
 import com.site21.bittermelon.common.content.entities.scp250.SCP250;
 import com.site21.bittermelon.common.content.entities.scp250.client.SCP250Model;
@@ -113,6 +114,11 @@ public class LayerDefinitions {
             "main"
     );
 
+    public static final ModelLayerLocation EMBEDDED_LEG_LAYER = new ModelLayerLocation(
+            Identifier.fromNamespaceAndPath(Bittermelon.MOD_ID, "embedded_leg"),
+            "main"
+    );
+
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.@NotNull RegisterLayerDefinitions event) {
         event.registerLayerDefinition(SCP_131_LAYER, SCP131Model::createBodyLayer);
@@ -132,5 +138,6 @@ public class LayerDefinitions {
         event.registerLayerDefinition(SCP_025_FR_TAIL_LAYER, SCP025FRTailModel::createBodyLayer);
         event.registerLayerDefinition(SCP_815_SNAKE_LAYER, SCP815SnakeModel::createBodyLayer);
         event.registerLayerDefinition(GOLDFISH_LAYER, GoldfishModel::createBodyLayer);
+        event.registerLayerDefinition(EMBEDDED_LEG_LAYER, EmbeddedLegModel::createBodyLayer);
     }
 }
